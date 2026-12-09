@@ -31,3 +31,25 @@ body[data-page="journal"] .bookcontrols{margin-top:9px}
 @media(max-width:600px){#bookimage img{max-height:66vh}.journal-strip{padding-top:6px}}
 @media(prefers-reduced-motion:reduce){.paper.slide-in{animation:none}}
 @media print{.journal-strip,.filters,.crumb{display:none!important}#bookimage img{max-height:none;width:100%;max-width:100%}body[data-page="journal"] .paper{width:100%;max-width:100%;margin:0}}
+
+/* Home archive: six illustrated, tactile navigation cards */
+.portalgrid{gap:18px}
+.portal{--bubble:#e5eee5;--accent:#b66f62;position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:180px;padding:20px;border-radius:22px;border:1px solid #ded7c9;background:linear-gradient(150deg,#fffdf9 0%,#faf6ee 100%);box-shadow:0 4px 0 #e5ded2,0 8px 18px #584c3510;color:var(--green);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;-webkit-tap-highlight-color:transparent}
+.portal-explore{--bubble:#e1ebe0;--accent:#b28a54}
+.portal-diaries{--bubble:#f2e2d9;--accent:#ad6b60}
+.portal-journal{--bubble:#e7e2ef;--accent:#967b9d}
+.portal-gallery{--bubble:#dfe9ed;--accent:#bd8962}
+.portal-timeline{--bubble:#f2e9d4;--accent:#ac8951}
+.portal-stamps{--bubble:#efdfdf;--accent:#ad6b60}
+.portal-icon{display:grid;place-items:center;width:54px;height:54px;margin-bottom:12px;border-radius:18px 20px 17px 21px;background:var(--bubble);box-shadow:inset 0 1px 1px #ffffffb0,0 2px 5px #56452b0c;color:var(--green);transform:rotate(-4deg)}
+.portal-icon svg{width:34px;height:34px}
+.portal-icon .icon-accent{color:var(--accent);stroke:var(--accent)}
+.portal-arrow{position:absolute;right:15px;top:15px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bubble);color:var(--green)}
+.portal-arrow svg{width:17px;height:17px}
+.portal b{font-size:25px;line-height:1.15;margin:0 0 7px}
+.portal small{font-size:13px;line-height:1.5}
+.portal:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+@media(hover:hover){.portal:hover{transform:translateY(-4px);border-color:#b6c4b1;box-shadow:0 7px 0 #e5ded2,0 13px 24px #584c3518}.portal:hover .portal-arrow{background:var(--green);color:white}}
+.portal:active{transform:translateY(3px);box-shadow:0 1px 0 #e5ded2,0 2px 6px #584c3510}
+@media(max-width:700px){.portalgrid{gap:14px 12px}.portal{min-height:158px;padding:15px 13px;border-radius:18px}.portal-icon{width:45px;height:45px;border-radius:15px 17px 14px 18px;margin-bottom:10px}.portal-icon svg{width:29px;height:29px}.portal-arrow{width:23px;height:23px;right:10px;top:11px}.portal-arrow svg{width:14px;height:14px}.portal b{font-size:clamp(17px,4.7vw,23px)}.portal small{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.portal{transition:none}.portal:hover,.portal:active{transform:none}}
