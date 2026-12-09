@@ -44,4 +44,4 @@ window.TRAVEL_ENTRIES = [
     "approved": true
   }
 ];
-window.TRAVEL_PDF = {src:"__ASSET_6__",filename:"Postcards-from-Linna-Approved.pdf"};
+window.TRAVEL_PDF = {src:"__ASSET_6__",filename:"Postcards from Linna.pdf"};
