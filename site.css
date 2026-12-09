@@ -53,3 +53,10 @@ body[data-page="journal"] .bookcontrols{margin-top:9px}
 .portal:active{transform:translateY(3px);box-shadow:0 1px 0 #e5ded2,0 2px 6px #584c3510}
 @media(max-width:700px){.portalgrid{gap:14px 12px}.portal{min-height:158px;padding:15px 13px;border-radius:18px}.portal-icon{width:45px;height:45px;border-radius:15px 17px 14px 18px;margin-bottom:10px}.portal-icon svg{width:29px;height:29px}.portal-arrow{width:23px;height:23px;right:10px;top:11px}.portal-arrow svg{width:14px;height:14px}.portal b{font-size:clamp(17px,4.7vw,23px)}.portal small{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.portal{transition:none}.portal:hover,.portal:active{transform:none}}
+
+/* Stronger but soft tactile affordance, including on touch screens */
+body[data-page="home"] .portal{border:1px solid #d5cbb9;box-shadow:0 5px 0 #d8cdbc,0 10px 18px rgba(80,63,36,.13),inset 0 1px 0 #fff;cursor:pointer}
+body[data-page="home"] .portal-arrow{background:var(--green);color:#fff;box-shadow:0 2px 4px #455c4933}
+body[data-page="home"] .portal:active{transform:translateY(4px);box-shadow:0 1px 0 #d8cdbc,0 2px 4px #584c3510}
+@media(hover:hover){body[data-page="home"] .portal:hover{transform:translateY(-4px);box-shadow:0 8px 0 #d8cdbc,0 14px 22px #584c3524}}
+@media(prefers-reduced-motion:reduce){body[data-page="home"] .portal:hover,body[data-page="home"] .portal:active{transform:none}}
