@@ -71,3 +71,9 @@ body[data-page="home"] .portal-arrow{width:26px;height:26px;max-width:26px;max-h
 body[data-page="home"] .portal-arrow svg{display:block;width:15px!important;height:15px!important;max-width:15px!important;max-height:15px!important}
 body[data-page="home"] .portal b{font-size:24px;line-height:1.2}
 }
+
+/* Compact keyword pills: keep text centered and prevent mobile stretching. */
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.tags .tag{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;box-sizing:border-box;min-height:30px;height:auto;width:auto;padding:5px 11px;line-height:1.25;white-space:nowrap;text-decoration:none;border-radius:999px}
+.tags .tag:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media(max-width:700px){.tags .tag{min-height:32px;padding:6px 11px;font-size:12px}}
