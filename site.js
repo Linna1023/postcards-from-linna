@@ -95,13 +95,15 @@ function show(src, title, label = title) {
   $("viewtitle").textContent = label;
   image.removeAttribute("src");
   image.alt = title;
-  download.removeAttribute("href");
+  download?.removeAttribute("href");
   if (!dialog.open) dialog.showModal();
   asset(src).then(value => {
     if (request !== viewerRequest) return;
     image.src = value;
-    download.href = value;
-    download.download = title + (value.startsWith("data:image/png") || /\.png$/i.test(value) ? ".png" : ".jpg");
+    if (download) {
+      download.href = value;
+      download.download = title + (value.startsWith("data:image/png") || /\.png$/i.test(value) ? ".png" : ".jpg");
+    }
   }).catch(() => {
     if (request === viewerRequest) image.alt = "图片没加载出来";
   });
@@ -155,12 +157,19 @@ function renderBook(direction, center = true) {
   const cover = page === 0 && filtered.length ? stage.dataset.cover : "";
   const hasBack = stage.hasAttribute("data-back-cover") && filtered.length > 0;
   const back = hasBack && page === filtered.length + 1;
+  const pageImage = entry ? img(entry.page, journalName(entry)) : "";
+  const zoomable = entry && $("viewer");
+  const pageContent = zoomable
+    ? '<button type="button" class="journal-page-zoom" id="journal-page-zoom" aria-label="放大 ' +
+      esc(journalName(entry)) + '">' + pageImage + '</button>'
+    : pageImage;
   stage.style.removeProperty("min-height");
   stage.innerHTML = cover
     ? '<div class="paper"><div id="bookimage"><img class="journal-cover-image" src="' + esc(cover) +
       '" alt="Voyage Notes 旅行手账封面" width="1086" height="1448"></div></div>'
     : back ? '<div class="paper"><div id="bookimage">' + journalBackCover() + '</div></div>'
-    : entry ? '<div class="paper"><div id="bookimage">' + img(entry.page, journalName(entry)) + '</div></div>' : empty();
+    : entry ? '<div class="paper"><div id="bookimage">' + pageContent + '</div></div>' : empty();
+  if (zoomable) $("journal-page-zoom").onclick = () => show(entry.page, journalName(entry));
   if ((entry || cover || back) && bounds?.height) {
     const sheet = document.createElement("div");
     sheet.className = "journal-turn-sheet journal-turn-sheet--" + direction;
@@ -327,7 +336,7 @@ if ($("detail")) {
 }
 if($("crumb-current")&&!$("crumb-current").textContent)$("crumb-current").textContent=({map:"Explore",diaries:"Diaries",journal:"Journal",gallery:"Little Frames",timeline:"Timeline",stamps:"Stamps"})[kind]||"Archive";
 fields.forEach(k=>$(k)?.addEventListener(k==="search"?"input":"change",()=>apply()));if($("reset"))$("reset").onclick=()=>{fields.forEach(k=>{if($(k)&&!$(k).disabled)$(k).value=""});apply()};if($("bookstage")){$("prev").onclick=()=>selectJournal(page-1,true);$("next").onclick=()=>selectJournal(page+1,true);let start=null;$("bookstage").addEventListener("touchstart",e=>{start=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});$("bookstage").addEventListener("touchend",e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];start=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){selectJournal(page+(dx<0?1:-1),true)}},{passive:true});$("bookstage").addEventListener("touchcancel",()=>start=null,{passive:true})}
-if($("journalstrip")){const strip=$("journalstrip");strip.addEventListener("click",ev=>{if(suppressClick){ev.preventDefault();suppressClick=false;return}const b=ev.target.closest("[data-page]");if(b)selectJournal(Number(b.dataset.page),true)});strip.addEventListener("scroll",()=>{if(stripFrame)return;stripFrame=requestAnimationFrame(()=>{stripFrame=0;if(performance.now()<ignoreScrollUntil&&!drag)return;const mid=strip.scrollLeft+strip.clientWidth/2;let best=null,dist=Infinity;for(const b of strip.children){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<dist){best=b;dist=d}}if(best)selectJournal(Number(best.dataset.page),false,false)})},{passive:true});strip.addEventListener("pointerdown",ev=>{suppressClick=false;ignoreScrollUntil=0;if(ev.pointerType==="mouse"&&ev.button===0)drag={id:ev.pointerId,x:ev.clientX,left:strip.scrollLeft,moved:false}});strip.addEventListener("pointermove",ev=>{if(!drag||ev.pointerId!==drag.id)return;const dx=ev.clientX-drag.x;if(!drag.moved&&Math.abs(dx)>5){drag.moved=true;strip.setPointerCapture(ev.pointerId);strip.classList.add("dragging")}if(drag.moved){ev.preventDefault();strip.scrollLeft=drag.left-dx}});const finish=ev=>{if(drag&&ev.pointerId===drag.id){suppressClick=drag.moved;drag=null;strip.classList.remove("dragging");if(strip.hasPointerCapture(ev.pointerId))strip.releasePointerCapture(ev.pointerId)}};strip.addEventListener("pointerup",finish);strip.addEventListener("pointercancel",finish);strip.addEventListener("pointerleave",ev=>{if(drag&&!drag.moved)finish(ev)});strip.addEventListener("dragstart",ev=>ev.preventDefault());document.addEventListener("keydown",ev=>{if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.target.closest("input,select,textarea,dialog"))return;if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();selectJournal(page+(ev.key==="ArrowRight"?1:-1),true)}})}
+if($("journalstrip")){const strip=$("journalstrip");strip.addEventListener("click",ev=>{if(suppressClick){ev.preventDefault();suppressClick=false;return}const b=ev.target.closest("[data-page]");if(b)selectJournal(Number(b.dataset.page),true)});strip.addEventListener("scroll",()=>{if(stripFrame)return;stripFrame=requestAnimationFrame(()=>{stripFrame=0;if(performance.now()<ignoreScrollUntil&&!drag)return;const mid=strip.scrollLeft+strip.clientWidth/2;let best=null,dist=Infinity;for(const b of strip.children){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<dist){best=b;dist=d}}if(best)selectJournal(Number(best.dataset.page),false,false)})},{passive:true});strip.addEventListener("pointerdown",ev=>{suppressClick=false;ignoreScrollUntil=0;if(ev.pointerType==="mouse"&&ev.button===0)drag={id:ev.pointerId,x:ev.clientX,left:strip.scrollLeft,moved:false}});strip.addEventListener("pointermove",ev=>{if(!drag||ev.pointerId!==drag.id)return;const dx=ev.clientX-drag.x;if(!drag.moved&&Math.abs(dx)>5){drag.moved=true;strip.setPointerCapture(ev.pointerId);strip.classList.add("dragging")}if(drag.moved){ev.preventDefault();strip.scrollLeft=drag.left-dx}});const finish=ev=>{if(drag&&ev.pointerId===drag.id){suppressClick=drag.moved;drag=null;strip.classList.remove("dragging");if(strip.hasPointerCapture(ev.pointerId))strip.releasePointerCapture(ev.pointerId)}};strip.addEventListener("pointerup",finish);strip.addEventListener("pointercancel",finish);strip.addEventListener("pointerleave",ev=>{if(drag&&!drag.moved)finish(ev)});strip.addEventListener("dragstart",ev=>ev.preventDefault());document.addEventListener("keydown",ev=>{if($("viewer")?.open||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.target.closest("input,select,textarea,dialog"))return;if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();selectJournal(page+(ev.key==="ArrowRight"?1:-1),true)}})}
 $("mobilemenu").onclick=()=>{const open=$("navlinks").classList.toggle("is-open");$("mobilemenu").setAttribute("aria-expanded",String(open));$("mobilemenu").setAttribute("aria-label",open?"收起导航":"展开导航")};if($("close"))$("close").onclick=()=>$("viewer").close();document.addEventListener("click",ev=>{const b=ev.target.closest("[data-photo]");if(!b)return;
   if(galleryViewer){
     galleryPhotos=visiblePhotos(filtered);
