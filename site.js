@@ -105,9 +105,50 @@ if (galleryViewer) {
 }
 function journalName(e){return e.city+" Day "+Number(e.day)}
 let stripKey="",stripFrame=0,drag=null,suppressClick=false,ignoreScrollUntil=0;
-function selectJournal(n,animate=false,center=true){if(n<1||n>filtered.length||n===page)return;page=n;renderBook(animate,center)}
+function selectJournal(n, animate = false, center = true) {
+  if (n < 1 || n > filtered.length || n === page) return;
+  const direction = animate ? (n > page ? "forward" : "back") : null;
+  page = n;
+  renderBook(direction, center);
+}
 function renderStrip(center=true){const strip=$("journalstrip");if(!strip)return;const key=filtered.map(e=>e.id).join("|");if(key!==stripKey||!strip.children.length){stripKey=key;strip.innerHTML=filtered.map((e,i)=>'<button type="button" class="journal-thumb" data-page="'+(i+1)+'" aria-label="'+esc(journalName(e))+'">'+img(e.page,journalName(e))+'<span>'+esc(journalName(e))+'</span></button>').join("");loadImages(strip)}strip.hidden=!filtered.length;strip.querySelectorAll(".journal-thumb").forEach((b,i)=>{b.classList.toggle("active",i+1===page);b.setAttribute("aria-pressed",String(i+1===page))});if(center){const b=strip.children[page-1];if(b){ignoreScrollUntil=performance.now()+120;strip.scrollLeft=b.offsetLeft+b.offsetWidth/2-strip.clientWidth/2}}}
-function renderBook(animate,center=true){const e=filtered[page-1];$("bookstage").innerHTML=e?'<div class="paper '+(animate?"slide-in":"")+'"><div id="bookimage">'+img(e.page,journalName(e))+'</div></div>':empty();$("pagecount").textContent=e?journalName(e)+" · "+page+" / "+filtered.length:"0 篇";$("prev").disabled=!e||page<=1;$("next").disabled=!e||page>=filtered.length;loadImages($("bookstage"));renderStrip(center)}
+function renderBook(direction, center = true) {
+  const stage = $("bookstage");
+  const previous = direction && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? stage.querySelector("#bookimage img")
+    : null;
+  const bounds = previous?.naturalWidth ? previous.getBoundingClientRect() : null;
+  const entry = filtered[page - 1];
+  stage.style.removeProperty("min-height");
+  stage.innerHTML = entry
+    ? '<div class="paper"><div id="bookimage">' + img(entry.page, journalName(entry)) + '</div></div>'
+    : empty();
+  if (entry && bounds?.height) {
+    const sheet = document.createElement("div");
+    sheet.className = "journal-turn-sheet journal-turn-sheet--" + direction;
+    sheet.setAttribute("aria-hidden", "true");
+    sheet.style.width = bounds.width + "px";
+    sheet.style.height = bounds.height + "px";
+    const image = previous.cloneNode();
+    image.loading = "eager";
+    image.alt = "";
+    sheet.append(image);
+    stage.style.minHeight = bounds.height + "px";
+    stage.append(sheet);
+    const finish = event => {
+      if (event.target !== sheet || sheet.parentNode !== stage) return;
+      sheet.remove();
+      stage.style.removeProperty("min-height");
+    };
+    sheet.addEventListener("animationend", finish);
+    sheet.addEventListener("animationcancel", finish);
+  }
+  $("pagecount").textContent = entry ? journalName(entry) + " · " + page + " / " + filtered.length : "0 篇";
+  $("prev").disabled = !entry || page <= 1;
+  $("next").disabled = !entry || page >= filtered.length;
+  loadImages(stage);
+  renderStrip(center);
+}
 
 if($("stats"))$("stats").innerHTML=[[unique(entries.map(e=>e.country)).length,"个国家"],[cities.length,"座城市"],[entries.length,"封明信片"]].map(([n,t])=>'<div class="stat"><strong>'+String(n).padStart(2,"0")+'</strong><span>'+t+'</span></div>').join("");
 if($("heroimg")&&entries.length){
