@@ -40,22 +40,14 @@ function renderStamps() {
     for (const entry of filtered) {
       const name = key(entry);
       if (!name) continue;
-      if (!visits.has(name)) visits.set(name, []);
-      visits.get(name).push(entry);
+      if (!visits.has(name)) visits.set(name, entry);
     }
-    const stamps = [...visits].map(([name, postcards]) => {
-      const first = postcards[0];
+    const stamps = [...visits].map(([name, first]) => {
       const mark = style === "state" && first.stateCode
         ? '<span class="stamp-state-code" aria-hidden="true">' + esc(first.stateCode) + '</span>'
         : art;
-      const rows = postcards.map(entry =>
-        '<a class="stamp-postcard" href="' + esc(entryurl(entry)) + '">' + img(entry.page, "") +
-        '<span><strong>' + esc(entry.title) + '</strong><time datetime="' + esc(entry.date) + '">' +
-        fmt(entry.date) + '</time></span></a>'
-      ).join("");
-      return '<details class="stamp-tile"><summary class="stamp stamp--' + style + '">' + mark +
-        '<strong>' + esc(name) + '</strong><time datetime="' + esc(first.date) + '">' +
-        fmt(first.date) + '</time></summary><div class="stamp-postcards">' + rows + '</div></details>';
+      return '<div class="stamp stamp--' + style + '">' + mark + '<strong>' + esc(name) +
+        '</strong><time datetime="' + esc(first.date) + '">' + fmt(first.date) + '</time></div>';
     }).join("");
     return '<section class="stamp-collection"><h3><span lang="en">' + title + '</span> <small>' + label +
       '</small></h3><div class="stamps">' + (stamps || empty("还没有邮戳。")) + '</div></section>';
@@ -105,36 +97,43 @@ if (galleryViewer) {
 function journalName(e){return e.city+" Day "+Number(e.day)}
 let stripKey="",stripFrame=0,drag=null,suppressClick=false,ignoreScrollUntil=0;
 function selectJournal(n, animate = false, center = true) {
-  const first = $("bookstage").dataset.cover ? 0 : 1;
-  if (n < first || n > filtered.length || n === page) return;
+  const stage = $("bookstage");
+  const first = stage.dataset.cover ? 0 : 1;
+  const last = filtered.length + (stage.hasAttribute("data-back-cover") && filtered.length ? 1 : 0);
+  if (n < first || n > last || n === page) return;
   const direction = animate ? (n > page ? "forward" : "back") : null;
   page = n;
   renderBook(direction, center);
 }
-function renderStrip(center=true){const strip=$("journalstrip");if(!strip)return;const key=filtered.map(e=>e.id).join("|");if(key!==stripKey||!strip.children.length){stripKey=key;strip.innerHTML=filtered.map((e,i)=>'<button type="button" class="journal-thumb" data-page="'+(i+1)+'" aria-label="'+esc(journalName(e))+'">'+img(e.page,journalName(e))+'<span>'+esc(journalName(e))+'</span></button>').join("");loadImages(strip)}strip.hidden=!filtered.length||page===0;strip.querySelectorAll(".journal-thumb").forEach((b,i)=>{b.classList.toggle("active",i+1===page);b.setAttribute("aria-pressed",String(i+1===page))});if(center){const b=strip.children[page-1];if(b){ignoreScrollUntil=performance.now()+120;strip.scrollLeft=b.offsetLeft+b.offsetWidth/2-strip.clientWidth/2}}}
+function renderStrip(center=true){const strip=$("journalstrip");if(!strip)return;const key=filtered.map(e=>e.id).join("|");if(key!==stripKey||!strip.children.length){stripKey=key;strip.innerHTML=filtered.map((e,i)=>'<button type="button" class="journal-thumb" data-page="'+(i+1)+'" aria-label="'+esc(journalName(e))+'">'+img(e.page,journalName(e))+'<span>'+esc(journalName(e))+'</span></button>').join("");loadImages(strip)}strip.hidden=!filtered.length||page===0||page>filtered.length;strip.querySelectorAll(".journal-thumb").forEach((b,i)=>{b.classList.toggle("active",i+1===page);b.setAttribute("aria-pressed",String(i+1===page))});if(center){const b=strip.children[page-1];if(b){ignoreScrollUntil=performance.now()+120;strip.scrollLeft=b.offsetLeft+b.offsetWidth/2-strip.clientWidth/2}}}
 function renderBook(direction, center = true) {
   const stage = $("bookstage");
   const previous = direction && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? stage.querySelector("#bookimage img")
+    ? stage.querySelector("#bookimage img, .journal-back-cover")
     : null;
-  const bounds = previous?.naturalWidth ? previous.getBoundingClientRect() : null;
+  const bounds = previous && (!previous.matches("img") || previous.naturalWidth) ? previous.getBoundingClientRect() : null;
   const entry = filtered[page - 1];
   const cover = page === 0 && filtered.length ? stage.dataset.cover : "";
+  const hasBack = stage.hasAttribute("data-back-cover") && filtered.length > 0;
+  const back = hasBack && page === filtered.length + 1;
   stage.style.removeProperty("min-height");
   stage.innerHTML = cover
     ? '<div class="paper"><div id="bookimage"><img class="journal-cover-image" src="' + esc(cover) +
       '" alt="Voyage Notes 旅行手账封面" width="1086" height="1448"></div></div>'
+    : back ? '<div class="paper"><div id="bookimage"><div class="journal-back-cover" role="img" aria-label="Voyage Notes 墨绿色封底"></div></div></div>'
     : entry ? '<div class="paper"><div id="bookimage">' + img(entry.page, journalName(entry)) + '</div></div>' : empty();
-  if ((entry || cover) && bounds?.height) {
+  if ((entry || cover || back) && bounds?.height) {
     const sheet = document.createElement("div");
     sheet.className = "journal-turn-sheet journal-turn-sheet--" + direction;
     sheet.setAttribute("aria-hidden", "true");
     sheet.style.width = bounds.width + "px";
     sheet.style.height = bounds.height + "px";
-    const image = previous.cloneNode();
-    image.loading = "eager";
-    image.alt = "";
-    sheet.append(image);
+    const leaf = previous.cloneNode();
+    if (leaf.matches("img")) {
+      leaf.loading = "eager";
+      leaf.alt = "";
+    }
+    sheet.append(leaf);
     stage.style.minHeight = bounds.height + "px";
     stage.append(sheet);
     const finish = event => {
@@ -145,12 +144,13 @@ function renderBook(direction, center = true) {
     sheet.addEventListener("animationend", finish);
     sheet.addEventListener("animationcancel", finish);
   }
-  $("pagecount").textContent = cover ? "" : entry ? journalName(entry) + " · " + page + " / " + filtered.length : "0 篇";
+  $("pagecount").textContent = cover || back ? "" : entry ? journalName(entry) + " · " + page + " / " + filtered.length : "0 篇";
   $("prev").hidden = Boolean(cover);
-  $("prev").disabled = !entry || (!stage.dataset.cover && page <= 1);
-  $("prev").textContent = page === 1 && stage.dataset.cover ? "← 回封面" : "← 上一页";
-  $("next").textContent = cover ? "打开手账 →" : "下一页 →";
-  $("next").disabled = !filtered.length || page >= filtered.length;
+  $("prev").disabled = (!entry && !back) || (!stage.dataset.cover && page <= 1);
+  $("prev").textContent = back ? "← 回到末页" : page === 1 && stage.dataset.cover ? "← 回封面" : "← 上一页";
+  $("next").textContent = cover ? "打开手账 →" : hasBack && page === filtered.length ? "合上手账 →" : "下一页 →";
+  $("next").hidden = back;
+  $("next").disabled = !filtered.length || page >= filtered.length + Number(hasBack);
   loadImages(stage);
   renderStrip(center);
 }
