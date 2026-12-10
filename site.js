@@ -106,12 +106,13 @@ if (galleryViewer) {
 function journalName(e){return e.city+" Day "+Number(e.day)}
 let stripKey="",stripFrame=0,drag=null,suppressClick=false,ignoreScrollUntil=0;
 function selectJournal(n, animate = false, center = true) {
-  if (n < 1 || n > filtered.length || n === page) return;
+  const first = $("bookstage").dataset.cover ? 0 : 1;
+  if (n < first || n > filtered.length || n === page) return;
   const direction = animate ? (n > page ? "forward" : "back") : null;
   page = n;
   renderBook(direction, center);
 }
-function renderStrip(center=true){const strip=$("journalstrip");if(!strip)return;const key=filtered.map(e=>e.id).join("|");if(key!==stripKey||!strip.children.length){stripKey=key;strip.innerHTML=filtered.map((e,i)=>'<button type="button" class="journal-thumb" data-page="'+(i+1)+'" aria-label="'+esc(journalName(e))+'">'+img(e.page,journalName(e))+'<span>'+esc(journalName(e))+'</span></button>').join("");loadImages(strip)}strip.hidden=!filtered.length;strip.querySelectorAll(".journal-thumb").forEach((b,i)=>{b.classList.toggle("active",i+1===page);b.setAttribute("aria-pressed",String(i+1===page))});if(center){const b=strip.children[page-1];if(b){ignoreScrollUntil=performance.now()+120;strip.scrollLeft=b.offsetLeft+b.offsetWidth/2-strip.clientWidth/2}}}
+function renderStrip(center=true){const strip=$("journalstrip");if(!strip)return;const key=filtered.map(e=>e.id).join("|");if(key!==stripKey||!strip.children.length){stripKey=key;strip.innerHTML=filtered.map((e,i)=>'<button type="button" class="journal-thumb" data-page="'+(i+1)+'" aria-label="'+esc(journalName(e))+'">'+img(e.page,journalName(e))+'<span>'+esc(journalName(e))+'</span></button>').join("");loadImages(strip)}strip.hidden=!filtered.length||page===0;strip.querySelectorAll(".journal-thumb").forEach((b,i)=>{b.classList.toggle("active",i+1===page);b.setAttribute("aria-pressed",String(i+1===page))});if(center){const b=strip.children[page-1];if(b){ignoreScrollUntil=performance.now()+120;strip.scrollLeft=b.offsetLeft+b.offsetWidth/2-strip.clientWidth/2}}}
 function renderBook(direction, center = true) {
   const stage = $("bookstage");
   const previous = direction && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -119,11 +120,13 @@ function renderBook(direction, center = true) {
     : null;
   const bounds = previous?.naturalWidth ? previous.getBoundingClientRect() : null;
   const entry = filtered[page - 1];
+  const cover = page === 0 && filtered.length ? stage.dataset.cover : "";
   stage.style.removeProperty("min-height");
-  stage.innerHTML = entry
-    ? '<div class="paper"><div id="bookimage">' + img(entry.page, journalName(entry)) + '</div></div>'
-    : empty();
-  if (entry && bounds?.height) {
+  stage.innerHTML = cover
+    ? '<div class="paper"><div id="bookimage"><img class="journal-cover-image" src="' + esc(cover) +
+      '" alt="Postcards from Linna，奶油纸和绿布脊封面" width="470" height="638"></div></div>'
+    : entry ? '<div class="paper"><div id="bookimage">' + img(entry.page, journalName(entry)) + '</div></div>' : empty();
+  if ((entry || cover) && bounds?.height) {
     const sheet = document.createElement("div");
     sheet.className = "journal-turn-sheet journal-turn-sheet--" + direction;
     sheet.setAttribute("aria-hidden", "true");
@@ -143,9 +146,12 @@ function renderBook(direction, center = true) {
     sheet.addEventListener("animationend", finish);
     sheet.addEventListener("animationcancel", finish);
   }
-  $("pagecount").textContent = entry ? journalName(entry) + " · " + page + " / " + filtered.length : "0 篇";
-  $("prev").disabled = !entry || page <= 1;
-  $("next").disabled = !entry || page >= filtered.length;
+  $("pagecount").textContent = cover ? "" : entry ? journalName(entry) + " · " + page + " / " + filtered.length : "0 篇";
+  $("prev").hidden = Boolean(cover);
+  $("prev").disabled = !entry || (!stage.dataset.cover && page <= 1);
+  $("prev").textContent = page === 1 && stage.dataset.cover ? "← 回封面" : "← 上一页";
+  $("next").textContent = cover ? "打开手账 →" : "下一页 →";
+  $("next").disabled = !filtered.length || page >= filtered.length;
   loadImages(stage);
   renderStrip(center);
 }
@@ -287,5 +293,5 @@ $("mobilemenu").onclick=()=>{const open=$("navlinks").classList.toggle("is-open"
   const [id,i]=b.dataset.photo.split(":");
   const entry=entries.find(e=>e.id===id),p=entry?.photos[Number(i)];
   if(p)show(p.src,p.title,kind==="gallery"?littleFrameLabel(entry):p.title);
-});apply(false);if($("bookstage")){const i=filtered.findIndex(e=>e.id===params.get("id"));page=i>=0?i+1:filtered.length?1:0;renderBook(false)}loadImages();
+});apply(false);if($("bookstage")){const i=filtered.findIndex(e=>e.id===params.get("id"));page=i>=0?i+1:$("bookstage").dataset.cover?0:filtered.length?1:0;renderBook(false)}loadImages();
 })();
