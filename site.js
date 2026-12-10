@@ -15,7 +15,7 @@ function card(e){
       '<time class="date" datetime="' + esc(e.date) + '">' + fmt(e.date) + '</time>' +
       '<p>' + esc(description) + '</p></article>';
   }
-  return '<article class="entry">'+(photo ? img(photo.src, photo.title) : "")+'<span class="date">'+fmt(e.date)+' · DAY '+esc(e.day)+'</span><h3>'+esc(e.city)+' · '+esc(e.title)+'</h3><p>'+esc(description)+'</p><div class="tags">'+e.tags.map(t=>'<a class="tag" href="'+esc(url("diaries.html","tag",t))+'">'+esc(t)+'</a>').join("")+'</div><a class="btn" href="'+esc(entryurl(e))+'">阅读明信片 ↗</a></article>'}
+  return '<article class="entry">'+(photo ? img(photo.src, photo.title) : "")+'<span class="date">'+fmt(e.date)+' · DAY '+esc(e.day)+'</span><h3>'+esc(e.city)+' · '+esc(e.title)+'</h3><p>'+esc(description)+'</p><div class="entry-actions"><div class="tags">'+e.tags.map(t=>'<a class="tag" href="'+esc(url("diaries.html","tag",t))+'">'+esc(t)+'</a>').join("")+'</div><a class="btn" href="'+esc(entryurl(e))+'">阅读明信片 ↗</a></div></article>'}
 function littleFramePlace(entry) {
   return entry.nationalPark?.replace(/ National Park$/, "") || entry.city;
 }

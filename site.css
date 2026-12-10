@@ -96,3 +96,12 @@ body[data-page="home"] .portal b{font-size:24px;line-height:1.2}
 .year-filter select{width:112px;background:var(--card);border:1px solid var(--line);color:var(--green)}
 @media(max-width:700px){.filter-drawer{margin-bottom:12px}.filter-drawer .compact-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}.compact-filters select,.compact-filters input,.year-filter select{height:38px;font-size:16px}.filter-drawer .compact-filters label:has(#search){grid-column:auto}.filter-drawer .compact-filters #reset{grid-column:auto;min-height:38px}.year-filter{justify-content:flex-start}}
 @media print{.filter-drawer,.year-filter{display:none!important}}
+
+.entry-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.entry-actions .tags { flex: 1 1 auto; min-width: 0; }
+.entry .entry-actions .btn { flex: 0 0 auto; align-self: center; margin: 0 0 0 auto; padding-inline: 10px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 550px) {
+  .entry-actions .tags { gap: 5px; }
+  .entry-actions .tags .tag { padding-inline: 7px; }
+  .entry .entry-actions .btn { padding-inline: 8px; }
+}
