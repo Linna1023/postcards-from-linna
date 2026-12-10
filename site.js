@@ -49,18 +49,35 @@ function renderStamps() {
     { title: "States", label: "州", visits: stateVisits, link: entryurl, art: "", style: "state" }
   ];
   return collections.map(({ title, label, visits, link, art, style }) => {
-    const stamps = [...visits].map(([name, entry]) =>
-      '<a class="stamp stamp--' + style + '" href="' + esc(link(entry)) + '">' +
+    const stamps = [...visits].map(([name, entry]) => {
+      const stamp = '<a class="stamp stamp--' + style + '" href="' + esc(link(entry)) + '">' +
       (style === "state" && entry.stateCode
         ? '<span class="stamp-state-code" aria-hidden="true">' + esc(entry.stateCode) + '</span>'
         : art) + '<strong>' + esc(name) + '</strong>' +
-      '<time datetime="' + esc(entry.date) + '">' + esc(fmt(entry.date)) + '</time></a>'
-    ).join("");
+      '<time datetime="' + esc(entry.date) + '">' + esc(fmt(entry.date)) + '</time></a>';
+      return $("stamp-envelope-dialog")
+        ? '<div class="stamp-tile">' + stamp + '<button type="button" class="stamp-action" data-stamp-style="' +
+          style + '" aria-label="盖一下：' + esc(name) + '">盖一下</button></div>'
+        : stamp;
+    }).join("");
     return '<section class="stamp-collection"><h3><span lang="en">' + title + '</span> <small>' + label +
       '</small></h3><div class="stamps">' + (stamps || empty("还没有邮戳。")) + '</div></section>';
   }).join("");
 }
 
+const stampDialog = $("stamp-envelope-dialog");
+if (stampDialog) {
+  $("stampgrid").addEventListener("click", event => {
+    const button = event.target.closest("[data-stamp-style]");
+    if (!button) return;
+    const stamp = button.closest(".stamp-tile").querySelector(".stamp");
+    const impression = document.createElement("div");
+    impression.className = "stamp-impression stamp-impression--" + button.dataset.stampStyle;
+    impression.append(...Array.from(stamp.children, child => child.cloneNode(true)));
+    $("stamp-envelope").replaceChildren(impression);
+    stampDialog.showModal();
+  });
+}
 function render(){if($("resultcount"))$("resultcount").textContent=filtered.length+" / "+entries.length+" 封明信片";if($("cards"))$("cards").innerHTML=(kind==="home"?entries.slice(-3).reverse():filtered).map(card).join("")||empty();if($("photos"))$("photos").innerHTML=photos(filtered);if($("events"))$("events").innerHTML=filtered.map(e=>'<article class="event timeline-inline" style="display:block"><small>'+fmt(e.date)+' · '+esc(e.trip)+'</small><div class="timeline-title-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><h3 style="flex:1;min-width:0;margin:5px 0;line-height:1.4;overflow-wrap:anywhere">'+esc(e.cityZh)+' · Day '+esc(e.day)+' · '+esc(e.title)+'</h3><a class="btn secondary timeline-read" style="flex:0 0 auto;white-space:nowrap;min-height:32px;padding:5px 8px;font-size:12px" href="'+esc(entryurl(e))+'">阅读 →</a></div></article>').join("")||empty();if($("stampgrid"))$("stampgrid").innerHTML=renderStamps();if($("bookstage"))renderBook(false);loadImages()}
 let viewerRequest = 0;
 function show(src, title, label = title) {
