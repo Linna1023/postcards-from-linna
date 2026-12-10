@@ -20,9 +20,6 @@ function littleFramePlace(entry) {
   return entry.nationalPark?.replace(/ National Park$/, "") || entry.city;
 }
 
-function littleFrameLabel(entry) {
-  return littleFramePlace(entry) + " · " + fmt(entry.date);
-}
 function visiblePhotos(list) {
   return list.flatMap(entry => entry.photos
     .map((photo, index) => ({ photo, entry, key: entry.id + ":" + index }))
@@ -40,8 +37,7 @@ function photos(list) {
     const theme = entry.nationalPark ? "alpine" : "city";
     return '<button class="photo photo-postcard photo-postcard--' + theme + '"' + attrs +
       '<span class="postcard-art">' + image + '<span class="postcard-lettering"><strong>' +
-      esc(littleFramePlace(entry)) + '</strong><time datetime="' + esc(entry.date) + '">' +
-      fmt(entry.date) + '</time></span></span></button>';
+      esc(littleFramePlace(entry)) + '</strong></span></span></button>';
   }).join("");
   return html || empty("这里还没有照片。");
 }
@@ -118,7 +114,7 @@ function showGalleryPhoto(index) {
   const { photo, entry } = galleryPhotos[galleryIndex];
   $("photoposition").textContent = (galleryIndex + 1) + " / " + galleryPhotos.length;
   $("photoprev").hidden = $("photonext").hidden = galleryPhotos.length < 2;
-  show(photo.src, photo.title, littleFrameLabel(entry));
+  show(photo.src, photo.title, littleFramePlace(entry));
 }
 if (galleryViewer) {
   $("photoprev").onclick = () => showGalleryPhoto(galleryIndex - 1);
@@ -335,6 +331,6 @@ $("mobilemenu").onclick=()=>{const open=$("navlinks").classList.toggle("is-open"
   }
   const [id,i]=b.dataset.photo.split(":");
   const entry=entries.find(e=>e.id===id),p=entry?.photos[Number(i)];
-  if(p)show(p.src,p.title,kind==="gallery"?littleFrameLabel(entry):p.title);
+  if(p)show(p.src,p.title,kind==="gallery"?littleFramePlace(entry):p.title);
 });apply(false);if($("bookstage")){const i=filtered.findIndex(e=>e.id===params.get("id"));page=i>=0?i+1:$("bookstage").dataset.cover?0:filtered.length?1:0;renderBook(false)}loadImages();
 })();
