@@ -45,6 +45,7 @@ window.TRAVEL_ENTRIES = [
   },
   {
     "id": "seattle-2026-11-22",
+    "nationalPark": "Mount Rainier National Park",
     "date": "2026-11-22",
     "day": "02",
     "city": "Seattle",
