@@ -220,7 +220,7 @@ async function initializeCheckin() {
   });
 }
 
-if (new URLSearchParams(location.search).get("city") === "Seattle") {
+if (section) {
   section.hidden = false;
   initializeCheckin().catch(() => {
     byId("seattle-checkin-status").textContent = "打卡暂时打不开，稍后再试。";
