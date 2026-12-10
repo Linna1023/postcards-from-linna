@@ -1,6 +1,7 @@
 window.TRAVEL_ENTRIES = [
   {
     "id": "seattle-2026-11-21",
+    "backNote": "“离别是为了更好的相遇”",
     "date": "2026-11-21",
     "day": "01",
     "city": "Seattle",

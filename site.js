@@ -220,7 +220,34 @@ if ($("pins") && $("map-preview")) {
   };
 }
 if($("cityhead")){const e=cities.find(x=>x.city===selectedCity);$("cityhead").innerHTML=e?'<div class="eyebrow">'+esc(e.country)+'</div><h1>'+esc(e.city)+'</h1><p>'+esc(e.cityZh)+' · '+entries.filter(x=>x.city===e.city).length+' 封明信片</p><a href="explore.html">← 返回世界地图</a>':empty("找不到这座城市。");if(e)$("crumb-current").textContent=e.city}
-if($("detail")){const e=entries.find(x=>x.id===params.get("id"));if(!e){$("detail").innerHTML=empty("找不到这封明信片。")}else{const name=journalName(e);document.title=name+" · Postcards from Linna";const crumb=$("crumb-current")?.closest(".crumb");if(crumb)crumb.innerHTML='<a href="'+esc(cityurl(e))+'">← 返回 '+esc(e.city)+'</a>';$("detail").innerHTML='<div class="detailimage"><button type="button" id="detailzoom" aria-label="高清阅读 '+esc(name)+'">'+img(e.page,name)+'</button></div>';$("detailzoom").onclick=()=>show(e.page,name)}}
+if ($("detail")) {
+  const entry = entries.find(item => item.id === params.get("id"));
+  if (!entry) {
+    $("detail").innerHTML = empty("找不到这封明信片。");
+  } else {
+    const name = journalName(entry);
+    document.title = name + " · Postcards from Linna";
+    const crumb = $("crumb-current")?.closest(".crumb");
+    if (crumb) crumb.innerHTML = '<a href="' + esc(cityurl(entry)) + '">← 返回 ' + esc(entry.city) + '</a>';
+    const back = entry.backNote
+      ? '<div id="postcard-back" class="postcard-back" hidden><blockquote>' + esc(entry.backNote) +
+        '</blockquote><span class="postcard-back-date">' + esc(entry.city) + ' · ' + fmt(entry.date) +
+        '</span></div><button type="button" id="postcard-turn" class="postcard-turn" aria-expanded="false" aria-controls="postcard-back">翻到背面 ↻</button>'
+      : "";
+    $("detail").innerHTML = '<div class="detailimage"><div id="postcard-front">' +
+      '<button type="button" id="detailzoom" aria-label="高清阅读 ' + esc(name) + '">' + img(entry.page, name) +
+      '</button></div>' + back + '</div>';
+    $("detailzoom").onclick = () => show(entry.page, name);
+    const turn = $("postcard-turn");
+    if (turn) turn.onclick = () => {
+      const showBack = $("postcard-back").hidden;
+      $("postcard-front").hidden = showBack;
+      $("postcard-back").hidden = !showBack;
+      turn.setAttribute("aria-expanded", String(showBack));
+      turn.textContent = showBack ? "翻回正面 ↻" : "翻到背面 ↻";
+    };
+  }
+}
 if($("crumb-current")&&!$("crumb-current").textContent)$("crumb-current").textContent=({map:"Explore",diaries:"Diaries",journal:"Journal",gallery:"Little Frames",timeline:"Timeline",stamps:"Stamps"})[kind]||"Archive";
 fields.forEach(k=>$(k)?.addEventListener(k==="search"?"input":"change",()=>apply()));if($("reset"))$("reset").onclick=()=>{fields.forEach(k=>{if($(k)&&!$(k).disabled)$(k).value=""});apply()};if($("bookstage")){$("prev").onclick=()=>selectJournal(page-1,true);$("next").onclick=()=>selectJournal(page+1,true);let start=null;$("bookstage").addEventListener("touchstart",e=>{start=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});$("bookstage").addEventListener("touchend",e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];start=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){selectJournal(page+(dx<0?1:-1),true)}},{passive:true});$("bookstage").addEventListener("touchcancel",()=>start=null,{passive:true})}
 if($("journalstrip")){const strip=$("journalstrip");strip.addEventListener("click",ev=>{if(suppressClick){ev.preventDefault();suppressClick=false;return}const b=ev.target.closest("[data-page]");if(b)selectJournal(Number(b.dataset.page),true)});strip.addEventListener("scroll",()=>{if(stripFrame)return;stripFrame=requestAnimationFrame(()=>{stripFrame=0;if(performance.now()<ignoreScrollUntil&&!drag)return;const mid=strip.scrollLeft+strip.clientWidth/2;let best=null,dist=Infinity;for(const b of strip.children){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<dist){best=b;dist=d}}if(best)selectJournal(Number(best.dataset.page),false,false)})},{passive:true});strip.addEventListener("pointerdown",ev=>{suppressClick=false;ignoreScrollUntil=0;if(ev.pointerType==="mouse"&&ev.button===0)drag={id:ev.pointerId,x:ev.clientX,left:strip.scrollLeft,moved:false}});strip.addEventListener("pointermove",ev=>{if(!drag||ev.pointerId!==drag.id)return;const dx=ev.clientX-drag.x;if(!drag.moved&&Math.abs(dx)>5){drag.moved=true;strip.setPointerCapture(ev.pointerId);strip.classList.add("dragging")}if(drag.moved){ev.preventDefault();strip.scrollLeft=drag.left-dx}});const finish=ev=>{if(drag&&ev.pointerId===drag.id){suppressClick=drag.moved;drag=null;strip.classList.remove("dragging");if(strip.hasPointerCapture(ev.pointerId))strip.releasePointerCapture(ev.pointerId)}};strip.addEventListener("pointerup",finish);strip.addEventListener("pointercancel",finish);strip.addEventListener("pointerleave",ev=>{if(drag&&!drag.moved)finish(ev)});strip.addEventListener("dragstart",ev=>ev.preventDefault());document.addEventListener("keydown",ev=>{if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.target.closest("input,select,textarea,dialog"))return;if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();selectJournal(page+(ev.key==="ArrowRight"?1:-1),true)}})}
