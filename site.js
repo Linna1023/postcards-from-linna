@@ -7,7 +7,9 @@ function photos(list){const html=list.flatMap(e=>e.photos.map((p,i)=>({p,i,e})).
 function renderStamps() {
   const cityVisits = new Map();
   const parkVisits = new Map();
+  const stateVisits = new Map();
   for (const entry of filtered) {
+    if (entry.state && !stateVisits.has(entry.state)) stateVisits.set(entry.state, entry);
     if (entry.nationalPark) {
       if (!parkVisits.has(entry.nationalPark)) parkVisits.set(entry.nationalPark, entry);
     } else if (!cityVisits.has(entry.city)) {
@@ -17,12 +19,15 @@ function renderStamps() {
 
   const collections = [
     { title: "Cities", label: "城市", visits: cityVisits, link: cityurl, art: '<svg viewBox="0 0 90 65" aria-hidden="true"><path d="M10 57H80M36 57L43 20M54 57L47 20M32 20Q45 9 58 20L54 25H36Z M45 13V3M12 57V38H23V57M62 57V33H76V57" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>', style: "city" },
-    { title: "National Parks", label: "国家公园", visits: parkVisits, link: entryurl, art: '<span class="stamp-mountain" aria-hidden="true">⛰</span>', style: "park" }
+    { title: "National Parks", label: "国家公园", visits: parkVisits, link: entryurl, art: '<span class="stamp-mountain" aria-hidden="true">⛰</span>', style: "park" },
+    { title: "States", label: "州", visits: stateVisits, link: entryurl, art: "", style: "state" }
   ];
   return collections.map(({ title, label, visits, link, art, style }) => {
     const stamps = [...visits].map(([name, entry]) =>
       '<a class="stamp stamp--' + style + '" href="' + esc(link(entry)) + '">' +
-      art + '<strong>' + esc(name) + '</strong>' +
+      (style === "state" && entry.stateCode
+        ? '<span class="stamp-state-code" aria-hidden="true">' + esc(entry.stateCode) + '</span>'
+        : art) + '<strong>' + esc(name) + '</strong>' +
       '<time datetime="' + esc(entry.date) + '">' + esc(fmt(entry.date).toUpperCase()) + '</time></a>'
     ).join("");
     return '<section class="stamp-collection"><h3><span lang="en">' + title + '</span> <small>' + label +
