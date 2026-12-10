@@ -63,7 +63,39 @@ window.TRAVEL_ENTRIES = [
     "lon": -122.3321,
     "description": "在西雅图的三天都是阴天，我们挑了天气最好的一天去雷尼尔山。从树林一路开进白茫茫的冬天，在 Paradise 走了一段 Skyline Trail。下山时天突然放晴，雷尼尔山和晚霞毫无预兆地出现在眼前。回程还体验了第一次雪地驾驶，被警车护送下山。",
     "page": "assets/Seattle-Day-2.png",
-    "photos": [],
+    "postcardCover": true,
+    "photos": [
+      {
+        "title": "雷尼尔山下的晴天",
+        "src": "assets/rainier-day-2-portrait.jpg",
+        "selected": true
+      },
+      {
+        "title": "雪路尽头的雷尼尔山",
+        "src": "assets/rainier-day-2-snow-road.jpg",
+        "selected": true
+      },
+      {
+        "title": "雪中抬头",
+        "src": "assets/rainier-day-2-snowfall.jpg",
+        "selected": true
+      },
+      {
+        "title": "把雪扬向天空",
+        "src": "assets/rainier-day-2-snow-toss.jpg",
+        "selected": true
+      },
+      {
+        "title": "松枝间的蓝鸟",
+        "src": "assets/rainier-day-2-blue-bird.png",
+        "selected": true
+      },
+      {
+        "title": "雪道上的滑雪者",
+        "src": "assets/rainier-day-2-snowboarders.png",
+        "selected": true
+      }
+    ],
     "approved": true
   }
 ];
