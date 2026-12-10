@@ -114,7 +114,13 @@ function showGalleryPhoto(index) {
   const { photo, entry } = galleryPhotos[galleryIndex];
   $("photoposition").textContent = (galleryIndex + 1) + " / " + galleryPhotos.length;
   $("photoprev").hidden = $("photonext").hidden = galleryPhotos.length < 2;
-  show(photo.src, photo.title, littleFramePlace(entry));
+  const place = littleFramePlace(entry);
+  const preview = $("postcard-preview");
+  if (preview) {
+    preview.classList.toggle("photo-postcard--alpine", Boolean(entry.nationalPark));
+    $("postcard-preview-place").textContent = place;
+  }
+  show(photo.src, photo.title, place);
 }
 if (galleryViewer) {
   $("photoprev").onclick = () => showGalleryPhoto(galleryIndex - 1);
