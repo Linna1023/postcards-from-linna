@@ -123,7 +123,7 @@ function renderBook(direction, center = true) {
   stage.style.removeProperty("min-height");
   stage.innerHTML = cover
     ? '<div class="paper"><div id="bookimage"><img class="journal-cover-image" src="' + esc(cover) +
-      '" alt="Postcards from Linna，奶油纸和绿布脊封面" width="470" height="638"></div></div>'
+      '" alt="Voyage Notes 旅行手账封面" width="1086" height="1448"></div></div>'
     : entry ? '<div class="paper"><div id="bookimage">' + img(entry.page, journalName(entry)) + '</div></div>' : empty();
   if ((entry || cover) && bounds?.height) {
     const sheet = document.createElement("div");
