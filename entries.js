@@ -11,6 +11,7 @@ window.TRAVEL_ENTRIES = [
     "countryZh": "美国",
     "trip": "From Rain to Snow",
     "title": "雨季里的第一封来信",
+    "summary": "在派克市场吃到走不动，转头又被雨夜里的西雅图美到。",
     "tags": [
       "城市漫步",
       "美食",
@@ -59,6 +60,8 @@ window.TRAVEL_ENTRIES = [
     "countryZh": "美国",
     "trip": "From Rain to Snow",
     "title": "冬日来信，落款是雪山",
+    "summary": "出发时以为只能看见雾，快下山了，雷尼尔山才肯露脸。",
+    "cardCover": "assets/rainier-day-2-snow-road.jpg",
     "tags": [
       "雪山",
       "自然",
