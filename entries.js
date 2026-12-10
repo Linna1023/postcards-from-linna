@@ -42,6 +42,28 @@ window.TRAVEL_ENTRIES = [
       }
     ],
     "approved": true
+  },
+  {
+    "id": "seattle-2026-11-22",
+    "date": "2026-11-22",
+    "day": "02",
+    "city": "Seattle",
+    "cityZh": "西雅图",
+    "country": "United States",
+    "countryZh": "美国",
+    "trip": "From Rain to Snow",
+    "title": "冬日来信，落款是雪山",
+    "tags": [
+      "雪山",
+      "自然",
+      "自驾"
+    ],
+    "lat": 47.6062,
+    "lon": -122.3321,
+    "description": "在西雅图的三天都是阴天，我们挑了天气最好的一天去雷尼尔山。从树林一路开进白茫茫的冬天，在 Paradise 走了一段 Skyline Trail。下山时天突然放晴，雷尼尔山和晚霞毫无预兆地出现在眼前。回程还体验了第一次雪地驾驶，被警车护送下山。",
+    "page": "assets/Seattle-Day-2.png",
+    "photos": [],
+    "approved": true
   }
 ];
 window.TRAVEL_PDF = {src:"__ASSET_6__",filename:"Postcards from Linna.pdf"};
