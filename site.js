@@ -103,7 +103,6 @@ function renderBook(animate,center=true){const e=filtered[page-1];$("bookstage")
 
 if($("heroimg")&&entries.length){
 const hero=$("herocarousel"),slides=entries.filter(e=>e.approved!==false&&e.page),pool=slides.length?slides:entries;
-$("stats").innerHTML=[[unique(entries.map(e=>e.country)).length,"个国家"],[cities.length,"座城市"],[entries.length,"封明信片"]].map(([n,t])=>'<div class="stat"><strong>'+String(n).padStart(2,"0")+'</strong><span>'+t+'</span></div>').join("");
 if(!hero){$("heroimg").dataset.src=pool[0].postcardCover?pool[0].page:pool[0].photos[0]?.src||pool[0].page}else{
 let current=0,serial=0,timer=null,hover=false,focused=false,start=null,suppress=false;
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
