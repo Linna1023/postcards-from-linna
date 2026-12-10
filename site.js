@@ -10,7 +10,19 @@ function card(e){
 function littleFrameLabel(entry) {
   return (entry.nationalPark?.replace(/ National Park$/, "") || entry.city) + " · " + fmt(entry.date);
 }
-function photos(list){const html=list.flatMap(e=>e.photos.map((p,i)=>({p,i,e})).filter(x=>x.p.selected!==false&&(kind!=="gallery"||x.p.inLittleFrames!==false)).map(({p,i,e})=>'<button class="photo" data-photo="'+esc(e.id+":"+i)+'">'+img(p.src,p.title)+'<span>'+esc(kind==="gallery"?littleFrameLabel(e):p.title+' · '+e.city)+'</span></button>')).join("");return html||empty("暂无精选照片")}
+function visiblePhotos(list) {
+  return list.flatMap(entry => entry.photos
+    .map((photo, index) => ({ photo, entry, key: entry.id + ":" + index }))
+    .filter(({ photo }) => photo.selected !== false && (kind !== "gallery" || photo.inLittleFrames !== false)));
+}
+
+function photos(list) {
+  const html = visiblePhotos(list).map(({ photo, entry, key }) =>
+    '<button class="photo" data-photo="' + esc(key) + '">' + img(photo.src, photo.title) +
+    '<span>' + esc(kind === "gallery" ? littleFrameLabel(entry) : photo.title + " · " + entry.city) + '</span></button>'
+  ).join("");
+  return html || empty("暂无精选照片");
+}
 function renderStamps() {
   const cityVisits = new Map();
   const parkVisits = new Map();
@@ -43,7 +55,45 @@ function renderStamps() {
 }
 
 function render(){if($("resultcount"))$("resultcount").textContent=filtered.length+" / "+entries.length+" 封明信片";if($("cards"))$("cards").innerHTML=(kind==="home"?entries.slice(-3).reverse():filtered).map(card).join("")||empty();if($("photos"))$("photos").innerHTML=photos(filtered);if($("events"))$("events").innerHTML=filtered.map(e=>'<article class="event timeline-inline" style="display:block"><small>'+fmt(e.date)+' · '+esc(e.trip)+'</small><div class="timeline-title-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><h3 style="flex:1;min-width:0;margin:5px 0;line-height:1.4;overflow-wrap:anywhere">'+esc(e.cityZh)+' · Day '+esc(e.day)+' · '+esc(e.title)+'</h3><a class="btn secondary timeline-read" style="flex:0 0 auto;white-space:nowrap;min-height:32px;padding:5px 8px;font-size:12px" href="'+esc(entryurl(e))+'">阅读 →</a></div></article>').join("")||empty();if($("stampgrid"))$("stampgrid").innerHTML=renderStamps();if($("bookstage"))renderBook(false);loadImages()}
-function show(src,title,label=title){const d=$("viewer");$("viewtitle").textContent=label;$("large").removeAttribute("src");$("large").alt=title;$("download").removeAttribute("href");d.showModal();asset(src).then(v=>{$("large").src=v;$("download").href=v;$("download").download=title+(v.startsWith("data:image/png")?".png":".jpg")}).catch(()=>{$("large").alt="图片暂时无法加载"})}
+let viewerRequest = 0;
+function show(src, title, label = title) {
+  const request = ++viewerRequest;
+  const dialog = $("viewer"), image = $("large"), download = $("download");
+  $("viewtitle").textContent = label;
+  image.removeAttribute("src");
+  image.alt = title;
+  download.removeAttribute("href");
+  if (!dialog.open) dialog.showModal();
+  asset(src).then(value => {
+    if (request !== viewerRequest) return;
+    image.src = value;
+    download.href = value;
+    download.download = title + (value.startsWith("data:image/png") || /\.png$/i.test(value) ? ".png" : ".jpg");
+  }).catch(() => {
+    if (request === viewerRequest) image.alt = "图片暂时无法加载";
+  });
+}
+
+const galleryViewer = $("photonavigation");
+let galleryPhotos = [], galleryIndex = 0;
+function showGalleryPhoto(index) {
+  galleryIndex = (index + galleryPhotos.length) % galleryPhotos.length;
+  const { photo, entry } = galleryPhotos[galleryIndex];
+  $("photoposition").textContent = (galleryIndex + 1) + " / " + galleryPhotos.length;
+  $("photoprev").hidden = $("photonext").hidden = galleryPhotos.length < 2;
+  show(photo.src, photo.title, littleFrameLabel(entry));
+}
+if (galleryViewer) {
+  $("photoprev").onclick = () => showGalleryPhoto(galleryIndex - 1);
+  $("photonext").onclick = () => showGalleryPhoto(galleryIndex + 1);
+  $("viewer").addEventListener("keydown", event => {
+    if (galleryPhotos.length < 2 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      showGalleryPhoto(galleryIndex + (event.key === "ArrowLeft" ? -1 : 1));
+    }
+  });
+}
 function journalName(e){return e.city+" Day "+Number(e.day)}
 let stripKey="",stripFrame=0,drag=null,suppressClick=false,ignoreScrollUntil=0;
 function selectJournal(n,animate=false,center=true){if(n<1||n>filtered.length||n===page)return;page=n;renderBook(animate,center)}
@@ -69,5 +119,15 @@ if($("detail")){const e=entries.find(x=>x.id===params.get("id"));if(!e){$("detai
 if($("crumb-current")&&!$("crumb-current").textContent)$("crumb-current").textContent=({map:"Explore",diaries:"Diaries",journal:"Journal",gallery:"Little Frames",timeline:"Timeline",stamps:"Stamps"})[kind]||"Archive";
 fields.forEach(k=>$(k)?.addEventListener(k==="search"?"input":"change",()=>apply()));if($("reset"))$("reset").onclick=()=>{fields.forEach(k=>{if($(k)&&!$(k).disabled)$(k).value=""});apply()};if($("bookstage")){$("prev").onclick=()=>selectJournal(page-1,true);$("next").onclick=()=>selectJournal(page+1,true);let start=null;$("bookstage").addEventListener("touchstart",e=>{start=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});$("bookstage").addEventListener("touchend",e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];start=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){selectJournal(page+(dx<0?1:-1),true)}},{passive:true});$("bookstage").addEventListener("touchcancel",()=>start=null,{passive:true})}
 if($("journalstrip")){const strip=$("journalstrip");strip.addEventListener("click",ev=>{if(suppressClick){ev.preventDefault();suppressClick=false;return}const b=ev.target.closest("[data-page]");if(b)selectJournal(Number(b.dataset.page),true)});strip.addEventListener("scroll",()=>{if(stripFrame)return;stripFrame=requestAnimationFrame(()=>{stripFrame=0;if(performance.now()<ignoreScrollUntil&&!drag)return;const mid=strip.scrollLeft+strip.clientWidth/2;let best=null,dist=Infinity;for(const b of strip.children){const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<dist){best=b;dist=d}}if(best)selectJournal(Number(best.dataset.page),false,false)})},{passive:true});strip.addEventListener("pointerdown",ev=>{suppressClick=false;ignoreScrollUntil=0;if(ev.pointerType==="mouse"&&ev.button===0)drag={id:ev.pointerId,x:ev.clientX,left:strip.scrollLeft,moved:false}});strip.addEventListener("pointermove",ev=>{if(!drag||ev.pointerId!==drag.id)return;const dx=ev.clientX-drag.x;if(!drag.moved&&Math.abs(dx)>5){drag.moved=true;strip.setPointerCapture(ev.pointerId);strip.classList.add("dragging")}if(drag.moved){ev.preventDefault();strip.scrollLeft=drag.left-dx}});const finish=ev=>{if(drag&&ev.pointerId===drag.id){suppressClick=drag.moved;drag=null;strip.classList.remove("dragging");if(strip.hasPointerCapture(ev.pointerId))strip.releasePointerCapture(ev.pointerId)}};strip.addEventListener("pointerup",finish);strip.addEventListener("pointercancel",finish);strip.addEventListener("pointerleave",ev=>{if(drag&&!drag.moved)finish(ev)});strip.addEventListener("dragstart",ev=>ev.preventDefault());document.addEventListener("keydown",ev=>{if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.target.closest("input,select,textarea,dialog"))return;if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();selectJournal(page+(ev.key==="ArrowRight"?1:-1),true)}})}
-$("mobilemenu").onclick=()=>{const open=$("navlinks").classList.toggle("is-open");$("mobilemenu").setAttribute("aria-expanded",String(open));$("mobilemenu").setAttribute("aria-label",open?"收起导航":"展开导航")};if($("close"))$("close").onclick=()=>$("viewer").close();document.addEventListener("click",ev=>{const b=ev.target.closest("[data-photo]");if(b){const [id,i]=b.dataset.photo.split(":");const entry=entries.find(e=>e.id===id),p=entry?.photos[Number(i)];if(p)show(p.src,p.title,kind==="gallery"?littleFrameLabel(entry):p.title)}});apply(false);if($("bookstage")){const i=filtered.findIndex(e=>e.id===params.get("id"));page=i>=0?i+1:filtered.length?1:0;renderBook(false)}loadImages();
+$("mobilemenu").onclick=()=>{const open=$("navlinks").classList.toggle("is-open");$("mobilemenu").setAttribute("aria-expanded",String(open));$("mobilemenu").setAttribute("aria-label",open?"收起导航":"展开导航")};if($("close"))$("close").onclick=()=>$("viewer").close();document.addEventListener("click",ev=>{const b=ev.target.closest("[data-photo]");if(!b)return;
+  if(galleryViewer){
+    galleryPhotos=visiblePhotos(filtered);
+    const index=galleryPhotos.findIndex(({key})=>key===b.dataset.photo);
+    if(index>=0)showGalleryPhoto(index);
+    return;
+  }
+  const [id,i]=b.dataset.photo.split(":");
+  const entry=entries.find(e=>e.id===id),p=entry?.photos[Number(i)];
+  if(p)show(p.src,p.title,kind==="gallery"?littleFrameLabel(entry):p.title);
+});apply(false);if($("bookstage")){const i=filtered.findIndex(e=>e.id===params.get("id"));page=i>=0?i+1:filtered.length?1:0;renderBook(false)}loadImages();
 })();
