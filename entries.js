@@ -29,6 +29,7 @@ window.TRAVEL_ENTRIES = [
       },
       {
         "title": "市集里的龙虾卷",
+        "inLittleFrames": false,
         "src": "__ASSET_2__",
         "selected": true
       },
@@ -86,6 +87,7 @@ window.TRAVEL_ENTRIES = [
       },
       {
         "title": "把雪扬向天空",
+        "inLittleFrames": false,
         "src": "assets/rainier-day-2-snow-toss.jpg",
         "selected": true
       },
@@ -96,6 +98,7 @@ window.TRAVEL_ENTRIES = [
       },
       {
         "title": "雪道上的滑雪者",
+        "inLittleFrames": false,
         "src": "assets/rainier-day-2-snowboarders.png",
         "selected": true
       }
