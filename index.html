@@ -3,6 +3,11 @@
 .home-footer .home-links a { display: inline-flex; align-items: center; min-height: 44px; font-style: normal; text-underline-offset: .2em; }
 .home-footer .home-links a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 #herocarousel[hidden] { display: none; }
+@media (max-width: 550px) {
+  #cards { width: 92%; margin-inline: auto; gap: 14px; }
+  #cards .entry { padding: 10px; gap: 7px; }
+  #cards .entry img { aspect-ratio: 3 / 2; }
+}
 </style><style>
 .hero-carousel{min-width:0;position:relative;touch-action:pan-y pinch-zoom}
 .hero-carousel #herolink{display:block;overflow:hidden}
