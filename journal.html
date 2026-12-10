@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Journal · Postcards from Linna</title><link rel="stylesheet" href="site.css?v=journal-controls-1"><script defer src="entries.js"></script><script defer src="site.js?v=journal-cream-back-1"></script><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Journal · Postcards from Linna</title><link rel="stylesheet" href="site.css?v=journal-controls-1"><script defer src="entries.js"></script><script defer src="site.js?v=journal-vintage-back-1"></script><style>
 #bookstage { position: relative; isolation: isolate; perspective: 1450px; }
 .journal-turn-sheet { position: absolute; z-index: 1; inset-block-start: 0; inset-inline: 0; margin-inline: auto; max-width: 100%; pointer-events: none; backface-visibility: hidden; }
 .journal-turn-sheet img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -20,20 +20,9 @@
 #journalstrip .journal-thumb img { border-radius: 5px; }
 #journalstrip[hidden], #prev[hidden], #next[hidden], #pagecount:empty { display: none; }
 .journal-back-cover {
-  position: relative; box-sizing: border-box; width: 100%; aspect-ratio: var(--journal-page-ratio);
-  border-radius: var(--journal-page-radius); overflow: hidden;
-  background:
-    radial-gradient(ellipse at 24% 22%, #fff4d033, transparent 52%),
-    radial-gradient(ellipse at 82% 78%, #b27a4322, transparent 55%),
-    repeating-linear-gradient(112deg, #7a4c2410 0 1px, transparent 1px 4px),
-    linear-gradient(145deg, #f2e2c7 5%, #ebd5b3 68%, #ddbd91 100%);
-  box-shadow: inset 0 0 22px #99663321;
-}
-.journal-back-cover::before { content: ""; position: absolute; inset: 4% 6.8% 4% 4%; border: 3px double #9b774b96; border-radius: 5px; }
-.journal-back-cover::after {
-  content: ""; position: absolute; inset: 0 0 0 auto; width: 3.5%;
-  border-inline-start: 1px solid #987749ad;
-  background: repeating-linear-gradient(0deg, #ebdbb01a 0 1px, transparent 1px 3px), linear-gradient(90deg, #65715b, #78816a 48%, #52604c);
+  box-sizing: border-box; width: 100%; aspect-ratio: var(--journal-page-ratio);
+  border-radius: var(--journal-page-radius);
+  background: linear-gradient(#f3e6d23b, #f3e6d23b), url("assets/journal-back-vintage.jpg") center / 100% 100% no-repeat #f2e2c7;
 }
 .journal-turn-sheet .journal-back-cover { width: 100%; height: 100%; }
 @media (max-width: 700px) { #bookstage { --journal-page-width: min(100%, 60.3svh); } }

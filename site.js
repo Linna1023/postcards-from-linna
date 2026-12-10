@@ -120,7 +120,7 @@ function renderBook(direction, center = true) {
   stage.innerHTML = cover
     ? '<div class="paper"><div id="bookimage"><img class="journal-cover-image" src="' + esc(cover) +
       '" alt="Voyage Notes 旅行手账封面" width="1086" height="1448"></div></div>'
-    : back ? '<div class="paper"><div id="bookimage"><div class="journal-back-cover" role="img" aria-label="Voyage Notes 暖米色封底"></div></div></div>'
+    : back ? '<div class="paper"><div id="bookimage"><div class="journal-back-cover" role="img" aria-label="Voyage Notes 复古拼贴封底，左下角是旧信纸和邮戳"></div></div></div>'
     : entry ? '<div class="paper"><div id="bookimage">' + img(entry.page, journalName(entry)) + '</div></div>' : empty();
   if ((entry || cover || back) && bounds?.height) {
     const sheet = document.createElement("div");
