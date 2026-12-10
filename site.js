@@ -5,9 +5,8 @@ function options(id,vals){if(!$(id))return;$(id).innerHTML='<option value="">全
 function card(e){
   const home = kind === "home";
   const photo = e.photos.find(p => p.src === e.cardCover) || e.photos.find(p => p.selected !== false);
-  const cover = home ? photo?.src : (e.postcardCover ? e.page : e.photos[0]?.src || e.page);
   const description = home ? e.summary || e.description.slice(0, 28) + (e.description.length > 28 ? "…" : "") : e.description;
-  return '<article class="entry">'+(cover ? img(cover, home ? photo.title : e.cityZh) : "")+'<span class="date">'+fmt(e.date)+' · DAY '+esc(e.day)+'</span><h3>'+esc(e.city)+' · '+esc(e.title)+'</h3><p>'+esc(description)+'</p><div class="tags">'+e.tags.map(t=>'<a class="tag" href="'+esc(url("diaries.html","tag",t))+'">'+esc(t)+'</a>').join("")+'</div><a class="btn" href="'+esc(entryurl(e))+'">阅读明信片 ↗</a></article>'}
+  return '<article class="entry">'+(photo ? img(photo.src, photo.title) : "")+'<span class="date">'+fmt(e.date)+' · DAY '+esc(e.day)+'</span><h3>'+esc(e.city)+' · '+esc(e.title)+'</h3><p>'+esc(description)+'</p><div class="tags">'+e.tags.map(t=>'<a class="tag" href="'+esc(url("diaries.html","tag",t))+'">'+esc(t)+'</a>').join("")+'</div><a class="btn" href="'+esc(entryurl(e))+'">阅读明信片 ↗</a></article>'}
 function littleFrameLabel(entry) {
   return (entry.nationalPark?.replace(/ National Park$/, "") || entry.city) + " · " + fmt(entry.date);
 }
