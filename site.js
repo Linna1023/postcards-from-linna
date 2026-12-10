@@ -29,29 +29,49 @@ function photos(list) {
   ).join("");
   return html || empty("这里还没有照片。");
 }
-function renderStamps() {
-  const collections = [
+const stampCollections = [
     { title: "Cities", label: "城市", key: entry => entry.nationalPark ? null : entry.city, art: '<svg viewBox="0 0 90 65" aria-hidden="true"><path d="M10 57H80M36 57L43 20M54 57L47 20M32 20Q45 9 58 20L54 25H36Z M45 13V3M12 57V38H23V57M62 57V33H76V57" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>', style: "city" },
     { title: "National Parks", label: "国家公园", key: entry => entry.nationalPark, art: '<span class="stamp-mountain" aria-hidden="true">⛰</span>', style: "park" },
     { title: "States", label: "州", key: entry => entry.state, art: "", style: "state" }
   ];
-  return collections.map(({ title, label, key, art, style }) => {
-    const visits = new Map();
-    for (const entry of filtered) {
-      const name = key(entry);
-      if (!name) continue;
-      if (!visits.has(name)) visits.set(name, entry);
-    }
-    const stamps = [...visits].map(([name, first]) => {
-      const mark = style === "state" && first.stateCode
-        ? '<span class="stamp-state-code" aria-hidden="true">' + esc(first.stateCode) + '</span>'
-        : art;
-      return '<div class="stamp stamp--' + style + '">' + mark + '<strong>' + esc(name) +
-        '</strong><time datetime="' + esc(first.date) + '">' + fmt(first.date) + '</time></div>';
-    }).join("");
-    return '<section class="stamp-collection"><h3><span lang="en">' + title + '</span> <small>' + label +
-      '</small></h3><div class="stamps">' + (stamps || empty("还没有邮戳。")) + '</div></section>';
+
+function stampsForCollection(entries, collection) {
+  const visits = new Map();
+  for (const entry of entries) {
+    const name = collection.key(entry);
+    if (name && !visits.has(name)) visits.set(name, entry);
+  }
+  return [...visits].map(([name, entry]) => ({ name, entry, art: collection.art, style: collection.style }));
+}
+
+function stampFace({ name, entry, art, style }) {
+  const mark = style === "state" && entry.stateCode
+    ? '<span class="stamp-state-code" aria-hidden="true">' + esc(entry.stateCode) + '</span>'
+    : art;
+  return mark + '<strong>' + esc(name) + '</strong><time datetime="' + esc(entry.date) + '">' +
+    fmt(entry.date) + '</time>';
+}
+
+function renderStamps() {
+  return stampCollections.map(collection => {
+    const stamps = stampsForCollection(filtered, collection).map(stamp =>
+      '<div class="stamp stamp--' + stamp.style + '">' + stampFace(stamp) + '</div>'
+    ).join("");
+    return '<section class="stamp-collection"><h3><span lang="en">' + collection.title + '</span> <small>' +
+      collection.label + '</small></h3><div class="stamps">' + (stamps || empty("还没有邮戳。")) + '</div></section>';
   }).join("");
+}
+
+function journalBackCover() {
+  const impressions = stampCollections.flatMap(collection => stampsForCollection(entries, collection))
+    .sort((a, b) => b.entry.date.localeCompare(a.entry.date))
+    .slice(0, 3);
+  const names = impressions.map(stamp => stamp.name).join("、");
+  const marks = impressions.map(stamp =>
+    '<div class="journal-ink journal-ink--' + stamp.style + '">' + stampFace(stamp) + '</div>'
+  ).join("");
+  return '<div class="journal-back-cover" role="img" aria-label="Voyage Notes 复古拼贴封底' +
+    (names ? '，邮戳：' + esc(names) : '') + '">' + marks + '</div>';
 }
 
 function render(){if($("resultcount"))$("resultcount").textContent=filtered.length+" / "+entries.length+" 封明信片";if($("cards"))$("cards").innerHTML=(kind==="home"?entries.slice(-3).reverse():filtered).map(card).join("")||empty();if($("photos"))$("photos").innerHTML=photos(filtered);if($("events"))$("events").innerHTML=filtered.map(e=>'<article class="event timeline-inline" style="display:block"><small>'+fmt(e.date)+' · '+esc(e.trip)+'</small><div class="timeline-title-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><h3 style="flex:1;min-width:0;margin:5px 0;line-height:1.4;overflow-wrap:anywhere">'+esc(e.cityZh)+' · Day '+esc(e.day)+' · '+esc(e.title)+'</h3><a class="btn secondary timeline-read" style="flex:0 0 auto;white-space:nowrap;min-height:32px;padding:5px 8px;font-size:12px" href="'+esc(entryurl(e))+'">阅读 →</a></div></article>').join("")||empty();if($("stampgrid"))$("stampgrid").innerHTML=renderStamps();if($("bookstage"))renderBook(false);loadImages()}
@@ -120,7 +140,7 @@ function renderBook(direction, center = true) {
   stage.innerHTML = cover
     ? '<div class="paper"><div id="bookimage"><img class="journal-cover-image" src="' + esc(cover) +
       '" alt="Voyage Notes 旅行手账封面" width="1086" height="1448"></div></div>'
-    : back ? '<div class="paper"><div id="bookimage"><div class="journal-back-cover" role="img" aria-label="Voyage Notes 复古拼贴封底，左下角是旧信纸和邮戳"></div></div></div>'
+    : back ? '<div class="paper"><div id="bookimage">' + journalBackCover() + '</div></div>'
     : entry ? '<div class="paper"><div id="bookimage">' + img(entry.page, journalName(entry)) + '</div></div>' : empty();
   if ((entry || cover || back) && bounds?.height) {
     const sheet = document.createElement("div");
@@ -128,7 +148,7 @@ function renderBook(direction, center = true) {
     sheet.setAttribute("aria-hidden", "true");
     sheet.style.width = bounds.width + "px";
     sheet.style.height = bounds.height + "px";
-    const leaf = previous.cloneNode();
+    const leaf = previous.cloneNode(true);
     if (leaf.matches("img")) {
       leaf.loading = "eager";
       leaf.alt = "";
