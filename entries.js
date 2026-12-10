@@ -67,7 +67,7 @@ window.TRAVEL_ENTRIES = [
     "title": "冬日来信，落款是雪山",
     "diarySummary": "跟雷尼尔山玩了场捉迷藏。我们都下山了，它才探出头来。",
     "summary": "出发时以为只能看见雾，快下山了，雷尼尔山才肯露脸。",
-    "cardCover": "assets/rainier-day-2-snow-road.jpg",
+    "cardCover": "assets/rainier-day-2-panorama.png",
     "tags": [
       "雪山",
       "自然",
@@ -86,8 +86,15 @@ window.TRAVEL_ENTRIES = [
         "selected": true
       },
       {
+        "title": "雷尼尔山雪路全景",
+        "src": "assets/rainier-day-2-panorama.png",
+        "frameWide": true,
+        "selected": true
+      },
+      {
         "title": "雪路尽头的雷尼尔山",
         "src": "assets/rainier-day-2-snow-road.jpg",
+        "inLittleFrames": false,
         "selected": true
       },
       {

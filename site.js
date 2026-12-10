@@ -35,7 +35,8 @@ function photos(list) {
         '<span>' + esc(photo.title + " · " + entry.city) + '</span></button>';
     }
     const theme = entry.nationalPark ? "alpine" : "city";
-    return '<button class="photo photo-postcard photo-postcard--' + theme + '"' + attrs +
+    const wide = photo.frameWide ? " photo-postcard--wide" : "";
+    return '<button class="photo photo-postcard photo-postcard--' + theme + wide + '"' + attrs +
       '<span class="postcard-art">' + image + '<span class="postcard-lettering"><strong>' +
       esc(littleFramePlace(entry)) + '</strong></span></span></button>';
   }).join("");
@@ -120,6 +121,7 @@ function showGalleryPhoto(index) {
   const preview = $("postcard-preview");
   if (preview) {
     preview.classList.toggle("photo-postcard--alpine", Boolean(entry.nationalPark));
+    preview.classList.toggle("photo-postcard--wide", Boolean(photo.frameWide));
     $("postcard-preview-place").textContent = place;
   }
   show(photo.src, photo.title, place);
