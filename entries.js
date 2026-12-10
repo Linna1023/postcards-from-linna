@@ -63,7 +63,7 @@ window.TRAVEL_ENTRIES = [
     "countryZh": "美国",
     "trip": "From Rain to Snow",
     "title": "冬日来信，落款是雪山",
-    "diarySummary": "一路都在找山，结果下山才见到本尊。",
+    "diarySummary": "跟雷尼尔山玩了场捉迷藏。我们都下山了，它才探出头来。",
     "summary": "出发时以为只能看见雾，快下山了，雷尼尔山才肯露脸。",
     "cardCover": "assets/rainier-day-2-snow-road.jpg",
     "tags": [
