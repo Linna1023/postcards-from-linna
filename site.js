@@ -120,7 +120,102 @@ function manual(delta){change(current+delta);schedule()}
 controls.hidden=pool.length<=1;change(0);if(pool.length>1){$("heroprev").onclick=()=>manual(-1);$("heronext").onclick=()=>manual(1);hero.addEventListener("mouseenter",()=>{hover=true;schedule()});hero.addEventListener("mouseleave",()=>{hover=false;schedule()});hero.addEventListener("focusin",()=>{focused=true;schedule()});hero.addEventListener("focusout",e=>{if(!hero.contains(e.relatedTarget)){focused=false;schedule()}});hero.addEventListener("touchstart",e=>{suppress=false;start=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});hero.addEventListener("touchend",e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];start=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){suppress=true;manual(dx<0?1:-1)}},{passive:true});hero.addEventListener("touchcancel",()=>start=null,{passive:true});link.addEventListener("click",e=>{if(suppress){e.preventDefault();suppress=false}});document.addEventListener("visibilitychange",schedule);reducedMotion.addEventListener("change",schedule);schedule()}
 }}
 
-if($("pins")){const ns="http://www.w3.org/2000/svg";$("mapcount").textContent=cities.length+" 座城市";$("mapcities").innerHTML=cities.map(e=>'<a class="mapcity" href="'+esc(cityurl(e))+'">● '+esc(e.cityZh)+" · "+esc(e.city)+'<br><small>'+entries.filter(x=>x.city===e.city).length+' 篇手账</small></a>').join("");cities.forEach(e=>{const x=(e.lon+180)*2,y=(85-e.lat)*2,g=document.createElementNS(ns,"a");g.setAttribute("href",cityurl(e));g.setAttribute("class","pin");g.setAttribute("aria-label","浏览 "+e.cityZh);const hit=document.createElementNS(ns,"circle"),c=document.createElementNS(ns,"circle"),t=document.createElementNS(ns,"text");for(const el of [hit,c]){el.setAttribute("cx",x);el.setAttribute("cy",y)}hit.setAttribute("class","hit");hit.setAttribute("r","22");c.setAttribute("r","5.5");t.setAttribute("x",x+9);t.setAttribute("y",y-7);t.textContent=e.city;g.append(hit,c,t);$("pins").append(g)});$("resetmap").textContent="查看日记";$("resetmap").onclick=()=>location.href="diaries.html";$("mapzoom").onclick=()=>{const z=$("mapviewport").classList.toggle("zoomed");$("mapzoom").setAttribute("aria-pressed",String(z));$("mapzoom").textContent=z?"缩小地图 −":"放大地图 ＋"}}
+if ($("pins") && $("map-preview")) {
+  const ns = "http://www.w3.org/2000/svg";
+  const viewport = $("mapviewport");
+  const pins = new Map();
+  const cityButtons = new Map();
+  let selected, cityEntries = [], previewIndex = 0;
+
+  function renderMapPostcard(index) {
+    if (!cityEntries.length) return;
+    previewIndex = (index + cityEntries.length) % cityEntries.length;
+    const entry = cityEntries[previewIndex];
+    const photo = entry.photos.find(p => p.src === entry.cardCover) || entry.photos.find(p => p.selected !== false);
+    const preview = $("map-preview");
+    preview.innerHTML = '<a class="map-postcard" href="' + esc(entryurl(entry)) + '">' +
+      (photo ? img(photo.src, photo.title) : "") +
+      '<div class="map-postcard-copy"><time datetime="' + esc(entry.date) + '">' + fmt(entry.date) +
+      '</time><strong>' + esc(entry.title) + '</strong></div></a>';
+    $("map-position").textContent = (previewIndex + 1) + " / " + cityEntries.length;
+    $("map-pages").hidden = cityEntries.length < 2;
+    loadImages(preview);
+  }
+
+  function selectMapCity(entry) {
+    pins.get(selected)?.removeAttribute("aria-current");
+    cityButtons.get(selected)?.setAttribute("aria-pressed", "false");
+    selected = entry.city;
+    pins.get(selected).setAttribute("aria-current", "true");
+    cityButtons.get(selected)?.setAttribute("aria-pressed", "true");
+    $("map-location").textContent = entry.city + " · " + entry.cityZh;
+    $("map-city-link").href = cityurl(entry);
+    $("map-city-link").textContent = entry.cityZh + "的日记 →";
+    cityEntries = entries.filter(item => item.city === selected);
+    renderMapPostcard(cityEntries.length - 1);
+  }
+
+  for (const entry of cities) {
+    const x = (entry.lon + 180) * 2, y = (85 - entry.lat) * 2;
+    const pin = document.createElementNS(ns, "a");
+    pin.setAttribute("href", cityurl(entry));
+    pin.setAttribute("class", "pin");
+    pin.setAttribute("aria-label", "查看" + entry.cityZh + "的明信片");
+    const hit = document.createElementNS(ns, "circle");
+    const mark = document.createElementNS(ns, "circle");
+    const label = document.createElementNS(ns, "text");
+    for (const circle of [hit, mark]) {
+      circle.setAttribute("cx", x);
+      circle.setAttribute("cy", y);
+    }
+    hit.setAttribute("class", "hit");
+    hit.setAttribute("r", 22);
+    mark.setAttribute("class", "pin-mark");
+    mark.setAttribute("r", 5.5);
+    label.setAttribute("x", x + 11);
+    label.setAttribute("y", y - 8);
+    label.textContent = entry.city;
+    pin.append(hit, mark, label);
+    pin.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      selectMapCity(entry);
+    });
+    $("pins").append(pin);
+    pins.set(entry.city, pin);
+
+    if (cities.length > 1) {
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.textContent = entry.cityZh;
+      choice.setAttribute("aria-pressed", "false");
+      choice.onclick = () => selectMapCity(entry);
+      $("mapcities").append(choice);
+      cityButtons.set(entry.city, choice);
+    }
+  }
+
+  $("map-prev").onclick = () => renderMapPostcard(previewIndex - 1);
+  $("map-next").onclick = () => renderMapPostcard(previewIndex + 1);
+  $("mapzoom").onclick = () => {
+    const zoomed = viewport.classList.toggle("zoomed");
+    $("mapzoom").setAttribute("aria-pressed", String(zoomed));
+    $("mapzoom").textContent = zoomed ? "缩小地图 −" : "放大地图 ＋";
+    const mark = pins.get(selected)?.querySelector(".pin-mark");
+    if (mark) {
+      const target = mark.getBoundingClientRect();
+      const bounds = viewport.getBoundingClientRect();
+      viewport.scrollLeft += target.left - bounds.left - bounds.width / 2;
+    }
+  };
+  if (entries.length) {
+    const latestCity = entries.at(-1).city;
+    selectMapCity(cities.find(entry => entry.city === latestCity));
+  } else {
+    $("map-preview").innerHTML = empty("还没有明信片。");
+    $("map-city-link").hidden = true;
+  }
+}
 if($("cityhead")){const e=cities.find(x=>x.city===selectedCity);$("cityhead").innerHTML=e?'<div class="eyebrow">'+esc(e.country)+'</div><h1>'+esc(e.city)+'</h1><p>'+esc(e.cityZh)+' · '+entries.filter(x=>x.city===e.city).length+' 封明信片</p><a href="explore.html">← 返回世界地图</a>':empty("找不到这座城市。");if(e)$("crumb-current").textContent=e.city}
 if($("detail")){const e=entries.find(x=>x.id===params.get("id"));if(!e){$("detail").innerHTML=empty("找不到这封明信片。")}else{const name=journalName(e);document.title=name+" · Postcards from Linna";const crumb=$("crumb-current")?.closest(".crumb");if(crumb)crumb.innerHTML='<a href="'+esc(cityurl(e))+'">← 返回 '+esc(e.city)+'</a>';$("detail").innerHTML='<div class="detailimage"><button type="button" id="detailzoom" aria-label="高清阅读 '+esc(name)+'">'+img(e.page,name)+'</button></div>';$("detailzoom").onclick=()=>show(e.page,name)}}
 if($("crumb-current")&&!$("crumb-current").textContent)$("crumb-current").textContent=({map:"Explore",diaries:"Diaries",journal:"Journal",gallery:"Little Frames",timeline:"Timeline",stamps:"Stamps"})[kind]||"Archive";
