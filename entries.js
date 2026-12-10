@@ -27,6 +27,7 @@ window.TRAVEL_ENTRIES = [
     "photos": [
       {
         "title": "海港与摩天轮",
+        "inLittleFrames": false,
         "src": "__ASSET_1__",
         "selected": true
       },
@@ -43,6 +44,7 @@ window.TRAVEL_ENTRIES = [
       },
       {
         "title": "Kerry Park 的夜色",
+        "inLittleFrames": false,
         "src": "__ASSET_4__",
         "selected": true
       }
@@ -79,6 +81,7 @@ window.TRAVEL_ENTRIES = [
     "photos": [
       {
         "title": "雷尼尔山下的晴天",
+        "inLittleFrames": false,
         "src": "assets/rainier-day-2-portrait.jpg",
         "selected": true
       },
@@ -89,6 +92,7 @@ window.TRAVEL_ENTRIES = [
       },
       {
         "title": "雪中抬头",
+        "inLittleFrames": false,
         "src": "assets/rainier-day-2-snowfall.jpg",
         "selected": true
       },
@@ -100,6 +104,7 @@ window.TRAVEL_ENTRIES = [
       },
       {
         "title": "松枝间的蓝鸟",
+        "inLittleFrames": false,
         "src": "assets/rainier-day-2-blue-bird.png",
         "selected": true
       },

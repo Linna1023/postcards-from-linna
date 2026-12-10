@@ -16,8 +16,12 @@ function card(e){
       '<p>' + esc(description) + '</p></article>';
   }
   return '<article class="entry">'+(photo ? img(photo.src, photo.title) : "")+'<span class="date">'+fmt(e.date)+' · DAY '+esc(e.day)+'</span><h3>'+esc(e.city)+' · '+esc(e.title)+'</h3><p>'+esc(description)+'</p><div class="tags">'+e.tags.map(t=>'<a class="tag" href="'+esc(url("diaries.html","tag",t))+'">'+esc(t)+'</a>').join("")+'</div><a class="btn" href="'+esc(entryurl(e))+'">阅读明信片 ↗</a></article>'}
+function littleFramePlace(entry) {
+  return entry.nationalPark?.replace(/ National Park$/, "") || entry.city;
+}
+
 function littleFrameLabel(entry) {
-  return (entry.nationalPark?.replace(/ National Park$/, "") || entry.city) + " · " + fmt(entry.date);
+  return littleFramePlace(entry) + " · " + fmt(entry.date);
 }
 function visiblePhotos(list) {
   return list.flatMap(entry => entry.photos
@@ -26,12 +30,22 @@ function visiblePhotos(list) {
 }
 
 function photos(list) {
-  const html = visiblePhotos(list).map(({ photo, entry, key }) =>
-    '<button class="photo" data-photo="' + esc(key) + '">' + img(photo.src, photo.title) +
-    '<span>' + esc(kind === "gallery" ? littleFrameLabel(entry) : photo.title + " · " + entry.city) + '</span></button>'
-  ).join("");
+  const html = visiblePhotos(list).map(({ photo, entry, key }) => {
+    const attrs = ' data-photo="' + esc(key) + '">';
+    const image = img(photo.src, photo.title);
+    if (kind !== "gallery") {
+      return '<button class="photo"' + attrs + image +
+        '<span>' + esc(photo.title + " · " + entry.city) + '</span></button>';
+    }
+    const theme = entry.nationalPark ? "alpine" : "city";
+    return '<button class="photo photo-postcard photo-postcard--' + theme + '"' + attrs +
+      '<span class="postcard-art">' + image + '<span class="postcard-lettering"><strong>' +
+      esc(littleFramePlace(entry)) + '</strong><time datetime="' + esc(entry.date) + '">' +
+      fmt(entry.date) + '</time></span></span></button>';
+  }).join("");
   return html || empty("这里还没有照片。");
 }
+
 const stampCollections = [
     { title: "Cities", label: "城市", key: entry => entry.nationalPark ? null : entry.city, art: '<svg viewBox="0 0 90 65" aria-hidden="true"><path d="M10 57H80M36 57L43 20M54 57L47 20M32 20Q45 9 58 20L54 25H36Z M45 13V3M12 57V38H23V57M62 57V33H76V57" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>', style: "city" },
     { title: "National Parks", label: "国家公园", key: entry => entry.nationalPark, art: '<span class="stamp-mountain" aria-hidden="true">⛰</span>', style: "park" },
