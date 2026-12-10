@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stamps · Postcards from Linna</title><link rel="stylesheet" href="site.css?v=20261209-5"><script defer src="entries.js?v=stamp-collections-2"></script><script defer src="site.js?v=stamp-envelope-1"></script><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stamps · Postcards from Linna</title><link rel="stylesheet" href="site.css?v=20261209-5"><script defer src="entries.js?v=stamp-collections-2"></script><script defer src="site.js?v=stamp-postcards-1"></script><style>
   .stamp-collection + .stamp-collection { margin-top: 2rem; }
   .stamp-collection h3 { margin: 0 0 1rem; }
   .stamp-collection h3 small { margin-inline-start: .4em; font-size: .75em; font-weight: normal; }
@@ -12,29 +12,17 @@
   .stamp-collection .stamp--state { width: min(184px, 100%); border: 4px double currentColor; border-radius: 12px; background: var(--paper); outline: 0; }
   .stamp-state-code { padding: .1em .45em; border-block: 1px solid currentColor; font: bold 24px Georgia, serif; letter-spacing: .14em; }
   .stamp-mountain { font: 31px/1 Georgia, serif; }
-  .stamp-tile { display: grid; justify-items: center; gap: 4px; min-width: 0; max-width: 100%; }
-  .stamp-tile .stamp--city { width: min(220px, 78vw); }
-  .stamp-tile .stamp--park, .stamp-tile .stamp--state { width: min(184px, 78vw); }
-  .stamp-action { min-height: 44px; padding: 4px 10px; border: 0; background: transparent; color: var(--green); font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
-  .stamp-action:focus-visible, .stamp-envelope-close:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-  .stamp-envelope-dialog { box-sizing: border-box; width: min(480px, calc(100vw - 28px)); padding: clamp(14px, 4vw, 24px); border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--green); }
-  .stamp-envelope-dialog::backdrop { background: #28282088; }
-  .stamp-envelope-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .stamp-envelope-head h2 { margin: 0; font-size: 1.35rem; }
-  .stamp-envelope-close { min-width: 44px; min-height: 44px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 1.25rem; cursor: pointer; }
-  .stamp-envelope { position: relative; display: flex; align-items: flex-start; justify-content: flex-end; box-sizing: border-box; min-height: 185px; aspect-ratio: 1.7; padding: 16px; border: 1px solid #d6c4a5; border-radius: 4px; background: linear-gradient(151deg, transparent 49.65%, #dcc7a95e 50%, transparent 50.35%), linear-gradient(29deg, transparent 49.65%, #dcc7a95e 50%, transparent 50.35%), #f3e5ce; }
-  .stamp-impression { width: 112px; min-height: 94px; box-sizing: border-box; display: grid; justify-items: center; align-content: center; padding: 8px; gap: 3px; border: 3px double currentColor; border-radius: 8px; text-align: center; color: #965445; transform: rotate(7deg); mix-blend-mode: multiply; }
-  .stamp-impression--city { border-radius: 4px; }
-  .stamp-impression--park { aspect-ratio: 1; border-radius: 50%; }
-  .stamp-impression svg { width: 38px; height: 26px; }
-  .stamp-impression .stamp-mountain, .stamp-impression .stamp-state-code { font-size: 17px; }
-  .stamp-impression strong { font: bold 13px/1.05 Georgia, serif; }
-  .stamp-impression time { font: 10px Georgia, serif; }
-  @media (prefers-reduced-motion: no-preference) {
-    .stamp-impression { animation: ink-stamp .32s ease-out both; }
-    @keyframes ink-stamp { 0% { opacity: 0; transform: translateY(-14px) rotate(2deg) scale(1.13); } 72% { opacity: 1; transform: rotate(8deg) scale(.97); } 100% { transform: rotate(7deg) scale(1); } }
-  }
-</style></head><body data-page="stamps"><a class="skip" href="#main">跳至正文</a><nav><a class="brand" href="index.html">Postcards from Linna.</a><button class="mobile-menu" id="mobilemenu" type="button" aria-label="展开导航" aria-controls="navlinks" aria-expanded="false">☰</button><div class="links" id="navlinks"><a href="index.html">Home 首页</a><a href="explore.html">Explore 地图</a><a href="diaries.html">Diaries 日记</a><a href="journal.html">Journal 手账</a><a href="gallery.html">Little Frames</a><a href="timeline.html">Timeline</a><a href="stamps.html" aria-current="page">Stamps 邮戳</a></div></nav><main id="main"><div class="crumb"><a href="index.html">Home 首页</a><span>›</span><span id="crumb-current"></span></div><div class="year-filter"><label>年份<select id="year"></select></label></div><section class="panel" id="stamps"><div class="sectionhead"><div><h2>邮戳收藏</h2></div></div><div id="stampgrid"></div></section></main><footer class="foot"><a href="index.html">Postcards from Linna</a></footer><dialog class="viewer" id="viewer"><div class="viewbar"><span id="viewtitle"></span><div><a id="download" download>下载图片</a> <button id="close">关闭 ×</button></div></div><img id="large" alt="高清照片"></dialog><dialog class="stamp-envelope-dialog" id="stamp-envelope-dialog" aria-labelledby="stamp-envelope-title">
-  <div class="stamp-envelope-head"><h2 id="stamp-envelope-title">盖个邮戳</h2><form method="dialog"><button class="stamp-envelope-close" type="submit" aria-label="关闭" autofocus>×</button></form></div>
-  <div class="stamp-envelope" id="stamp-envelope"></div>
-</dialog></body></html>
+  .stamp-tile { min-width: 0; width: min(220px, 100%); }
+  .stamp-tile summary { cursor: pointer; list-style: none; }
+  .stamp-tile summary::-webkit-details-marker { display: none; }
+  .stamp-tile summary::after { content: ""; position: absolute; inset-inline-end: 12px; bottom: 10px; width: 6px; height: 6px; border-inline-end: 1px solid; border-bottom: 1px solid; transform: rotate(45deg); }
+  .stamp-tile[open] summary::after { transform: rotate(225deg); }
+  .stamp-tile summary:focus-visible, .stamp-postcard:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .stamp-postcards { margin-top: 12px; }
+  .stamp-postcard { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .stamp-postcard img { display: block; width: 100%; height: 58px; object-fit: contain; background: var(--card); }
+  .stamp-postcard span { display: grid; gap: 4px; }
+  .stamp-postcard strong { font-size: .85rem; line-height: 1.35; }
+  .stamp-postcard time { color: var(--muted); font-size: .75rem; }
+  .stamp-postcard:hover strong { text-decoration: underline; text-underline-offset: .15em; }
+</style></head><body data-page="stamps"><a class="skip" href="#main">跳至正文</a><nav><a class="brand" href="index.html">Postcards from Linna.</a><button class="mobile-menu" id="mobilemenu" type="button" aria-label="展开导航" aria-controls="navlinks" aria-expanded="false">☰</button><div class="links" id="navlinks"><a href="index.html">Home 首页</a><a href="explore.html">Explore 地图</a><a href="diaries.html">Diaries 日记</a><a href="journal.html">Journal 手账</a><a href="gallery.html">Little Frames</a><a href="timeline.html">Timeline</a><a href="stamps.html" aria-current="page">Stamps 邮戳</a></div></nav><main id="main"><div class="crumb"><a href="index.html">Home 首页</a><span>›</span><span id="crumb-current"></span></div><div class="year-filter"><label>年份<select id="year"></select></label></div><section class="panel" id="stamps"><div class="sectionhead"><div><h2>邮戳收藏</h2></div></div><div id="stampgrid"></div></section></main><footer class="foot"><a href="index.html">Postcards from Linna</a></footer><dialog class="viewer" id="viewer"><div class="viewbar"><span id="viewtitle"></span><div><a id="download" download>下载图片</a> <button id="close">关闭 ×</button></div></div><img id="large" alt="高清照片"></dialog></body></html>

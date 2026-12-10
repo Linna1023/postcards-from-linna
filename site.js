@@ -31,53 +31,38 @@ function photos(list) {
   return html || empty("这里还没有照片。");
 }
 function renderStamps() {
-  const cityVisits = new Map();
-  const parkVisits = new Map();
-  const stateVisits = new Map();
-  for (const entry of filtered) {
-    if (entry.state && !stateVisits.has(entry.state)) stateVisits.set(entry.state, entry);
-    if (entry.nationalPark) {
-      if (!parkVisits.has(entry.nationalPark)) parkVisits.set(entry.nationalPark, entry);
-    } else if (!cityVisits.has(entry.city)) {
-      cityVisits.set(entry.city, entry);
-    }
-  }
-
   const collections = [
-    { title: "Cities", label: "城市", visits: cityVisits, link: cityurl, art: '<svg viewBox="0 0 90 65" aria-hidden="true"><path d="M10 57H80M36 57L43 20M54 57L47 20M32 20Q45 9 58 20L54 25H36Z M45 13V3M12 57V38H23V57M62 57V33H76V57" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>', style: "city" },
-    { title: "National Parks", label: "国家公园", visits: parkVisits, link: entryurl, art: '<span class="stamp-mountain" aria-hidden="true">⛰</span>', style: "park" },
-    { title: "States", label: "州", visits: stateVisits, link: entryurl, art: "", style: "state" }
+    { title: "Cities", label: "城市", key: entry => entry.nationalPark ? null : entry.city, art: '<svg viewBox="0 0 90 65" aria-hidden="true"><path d="M10 57H80M36 57L43 20M54 57L47 20M32 20Q45 9 58 20L54 25H36Z M45 13V3M12 57V38H23V57M62 57V33H76V57" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>', style: "city" },
+    { title: "National Parks", label: "国家公园", key: entry => entry.nationalPark, art: '<span class="stamp-mountain" aria-hidden="true">⛰</span>', style: "park" },
+    { title: "States", label: "州", key: entry => entry.state, art: "", style: "state" }
   ];
-  return collections.map(({ title, label, visits, link, art, style }) => {
-    const stamps = [...visits].map(([name, entry]) => {
-      const stamp = '<a class="stamp stamp--' + style + '" href="' + esc(link(entry)) + '">' +
-      (style === "state" && entry.stateCode
-        ? '<span class="stamp-state-code" aria-hidden="true">' + esc(entry.stateCode) + '</span>'
-        : art) + '<strong>' + esc(name) + '</strong>' +
-      '<time datetime="' + esc(entry.date) + '">' + esc(fmt(entry.date)) + '</time></a>';
-      return $("stamp-envelope-dialog")
-        ? '<div class="stamp-tile">' + stamp + '<button type="button" class="stamp-action" data-stamp-style="' +
-          style + '" aria-label="盖一下：' + esc(name) + '">盖一下</button></div>'
-        : stamp;
+  return collections.map(({ title, label, key, art, style }) => {
+    const visits = new Map();
+    for (const entry of filtered) {
+      const name = key(entry);
+      if (!name) continue;
+      if (!visits.has(name)) visits.set(name, []);
+      visits.get(name).push(entry);
+    }
+    const stamps = [...visits].map(([name, postcards]) => {
+      const first = postcards[0];
+      const mark = style === "state" && first.stateCode
+        ? '<span class="stamp-state-code" aria-hidden="true">' + esc(first.stateCode) + '</span>'
+        : art;
+      const rows = postcards.map(entry =>
+        '<a class="stamp-postcard" href="' + esc(entryurl(entry)) + '">' + img(entry.page, "") +
+        '<span><strong>' + esc(entry.title) + '</strong><time datetime="' + esc(entry.date) + '">' +
+        fmt(entry.date) + '</time></span></a>'
+      ).join("");
+      return '<details class="stamp-tile"><summary class="stamp stamp--' + style + '">' + mark +
+        '<strong>' + esc(name) + '</strong><time datetime="' + esc(first.date) + '">' +
+        fmt(first.date) + '</time></summary><div class="stamp-postcards">' + rows + '</div></details>';
     }).join("");
     return '<section class="stamp-collection"><h3><span lang="en">' + title + '</span> <small>' + label +
       '</small></h3><div class="stamps">' + (stamps || empty("还没有邮戳。")) + '</div></section>';
   }).join("");
 }
 
-const stampDialog = $("stamp-envelope-dialog");
-if (stampDialog) {
-  $("stampgrid").addEventListener("click", event => {
-    const button = event.target.closest("[data-stamp-style]");
-    if (!button) return;
-    const stamp = button.closest(".stamp-tile").querySelector(".stamp");
-    const impression = document.createElement("div");
-    impression.className = "stamp-impression stamp-impression--" + button.dataset.stampStyle;
-    impression.append(...Array.from(stamp.children, child => child.cloneNode(true)));
-    $("stamp-envelope").replaceChildren(impression);
-    stampDialog.showModal();
-  });
-}
 function render(){if($("resultcount"))$("resultcount").textContent=filtered.length+" / "+entries.length+" 封明信片";if($("cards"))$("cards").innerHTML=(kind==="home"?entries.slice(-3).reverse():filtered).map(card).join("")||empty();if($("photos"))$("photos").innerHTML=photos(filtered);if($("events"))$("events").innerHTML=filtered.map(e=>'<article class="event timeline-inline" style="display:block"><small>'+fmt(e.date)+' · '+esc(e.trip)+'</small><div class="timeline-title-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap"><h3 style="flex:1;min-width:0;margin:5px 0;line-height:1.4;overflow-wrap:anywhere">'+esc(e.cityZh)+' · Day '+esc(e.day)+' · '+esc(e.title)+'</h3><a class="btn secondary timeline-read" style="flex:0 0 auto;white-space:nowrap;min-height:32px;padding:5px 8px;font-size:12px" href="'+esc(entryurl(e))+'">阅读 →</a></div></article>').join("")||empty();if($("stampgrid"))$("stampgrid").innerHTML=renderStamps();if($("bookstage"))renderBook(false);loadImages()}
 let viewerRequest = 0;
 function show(src, title, label = title) {

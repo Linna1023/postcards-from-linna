@@ -51,6 +51,7 @@ window.TRAVEL_ENTRIES = [
   },
   {
     "id": "seattle-2026-11-22",
+    "backNote": "冬天的雷尼尔山已经够美了。回来的路上，我还是忍不住想，它夏天会是什么样子。",
     "nationalPark": "Mount Rainier National Park",
     "date": "2026-11-22",
     "day": "02",
